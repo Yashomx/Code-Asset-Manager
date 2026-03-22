@@ -31,10 +31,10 @@ export function Canvas() {
 
   if (store.previewMode === 'mobile') {
     containerWidthClass = 'w-[375px] shrink-0';
-    wrapperClass = 'w-full min-h-full flex items-center justify-center bg-slate-950 py-12';
+    wrapperClass = 'w-full min-h-full flex items-start justify-center bg-slate-950 py-16';
   } else if (store.previewMode === 'tablet') {
     containerWidthClass = 'w-[768px] shrink-0';
-    wrapperClass = 'w-full min-h-full flex items-start justify-center bg-slate-950 py-8';
+    wrapperClass = 'w-full min-h-full flex items-start justify-center bg-slate-950 py-12';
   }
 
   return (
@@ -43,17 +43,33 @@ export function Canvas() {
       onClick={() => store.selectSection(null)}
     >
       <div className={wrapperClass}>
-        <div className={`${containerWidthClass} bg-slate-900 shadow-2xl relative transition-all duration-300 origin-top`}>
+        <div className={`${containerWidthClass} bg-white shadow-2xl relative transition-all duration-300 origin-top`}>
 
           {store.previewMode === 'mobile' && (
-            <div className="absolute -inset-4 border-[12px] border-slate-800 rounded-[3rem] pointer-events-none z-50">
-              <div className="absolute top-0 left-1/2 -translate-x-1/2 w-32 h-6 bg-slate-800 rounded-b-xl"></div>
+            <div className="absolute -inset-5 border-[14px] border-slate-700 rounded-[3.5rem] pointer-events-none z-50 shadow-2xl">
+              <div className="absolute top-0 left-1/2 -translate-x-1/2 w-28 h-6 bg-slate-700 rounded-b-2xl flex items-center justify-center">
+                <div className="w-12 h-1.5 bg-slate-600 rounded-full"></div>
+              </div>
+              <div className="absolute bottom-1 left-1/2 -translate-x-1/2 w-20 h-1 bg-slate-600 rounded-full"></div>
+            </div>
+          )}
+
+          {store.previewMode === 'tablet' && (
+            <div className="absolute -inset-6 border-[18px] border-slate-700 rounded-[2rem] pointer-events-none z-50 shadow-2xl">
+              <div className="absolute top-1/2 -left-3.5 -translate-y-1/2 w-1 h-8 bg-slate-600 rounded-full"></div>
+              <div className="absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-3 w-10 h-10 border-2 border-slate-600 rounded-full bg-slate-700"></div>
             </div>
           )}
 
           <div
             className="w-full min-h-[80vh] flex flex-col bg-white overflow-hidden relative z-10"
-            style={store.previewMode === 'mobile' ? { borderRadius: '2rem' } : {}}
+            style={{
+              borderRadius: store.previewMode === 'mobile'
+                ? '2.5rem'
+                : store.previewMode === 'tablet'
+                ? '1rem'
+                : '0'
+            }}
           >
             <AnimatePresence mode="wait">
               {sections.length === 0 ? (

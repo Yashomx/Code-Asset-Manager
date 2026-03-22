@@ -1,8 +1,12 @@
 import React from 'react';
 import { useBuilderStore } from '../store/useBuilderStore';
 import { SECTION_SCHEMAS } from '../lib/sectionDefaults';
-import { SectionSchemaField } from '../types/builder';
+import type { SectionSchemaField } from '../types/builder';
 import { Settings, SlidersHorizontal, Sparkles } from 'lucide-react';
+import { Input } from './ui/input';
+import { Textarea } from './ui/textarea';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
+import { Switch } from './ui/switch';
 
 type FieldValue = string | number | boolean | Record<string, unknown>[] | null | undefined;
 
@@ -11,25 +15,22 @@ function renderField(
   value: FieldValue,
   onChange: (val: FieldValue) => void
 ): React.ReactNode {
-  const inputBase = 'w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-lg text-sm text-slate-200 focus:outline-none focus:border-indigo-500';
-
   switch (field.type) {
     case 'text':
       return (
-        <input
-          type="text"
+        <Input
           value={(value as string) || ''}
           onChange={(e) => onChange(e.target.value)}
-          className={inputBase}
+          className="bg-slate-950 border-slate-700 text-slate-200 focus-visible:ring-indigo-500"
         />
       );
 
     case 'textarea':
       return (
-        <textarea
+        <Textarea
           value={(value as string) || ''}
           onChange={(e) => onChange(e.target.value)}
-          className={`${inputBase} h-24 resize-none`}
+          className="bg-slate-950 border-slate-700 text-slate-200 focus-visible:ring-indigo-500 h-24 resize-none"
         />
       );
 
@@ -40,39 +41,47 @@ function renderField(
             type="color"
             value={(value as string) || '#000000'}
             onChange={(e) => onChange(e.target.value)}
-            className="w-8 h-8 rounded cursor-pointer border-0 p-0 bg-transparent"
+            className="w-8 h-8 rounded cursor-pointer border-0 p-0 bg-transparent shrink-0"
           />
-          <input
-            type="text"
+          <Input
             value={(value as string) || ''}
             onChange={(e) => onChange(e.target.value)}
-            className="flex-1 px-3 py-1.5 bg-slate-950 border border-slate-700 rounded-lg text-sm text-slate-200 font-mono"
+            className="bg-slate-950 border-slate-700 text-slate-200 font-mono focus-visible:ring-indigo-500"
           />
         </div>
       );
 
     case 'select':
       return (
-        <select
+        <Select
           value={(value as string) || ''}
-          onChange={(e) => onChange(e.target.value)}
-          className={inputBase}
+          onValueChange={(val) => onChange(val)}
         >
-          {field.options?.map((opt) => (
-            <option key={opt.value} value={opt.value}>{opt.label}</option>
-          ))}
-        </select>
+          <SelectTrigger className="bg-slate-950 border-slate-700 text-slate-200 focus:ring-indigo-500">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent className="bg-slate-900 border-slate-700">
+            {field.options?.map((opt) => (
+              <SelectItem
+                key={opt.value}
+                value={opt.value}
+                className="text-slate-200 focus:bg-indigo-600 focus:text-white"
+              >
+                {opt.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
       );
 
     case 'image':
       return (
         <div className="space-y-2">
-          <input
-            type="text"
+          <Input
             value={(value as string) || ''}
             placeholder="https://..."
             onChange={(e) => onChange(e.target.value)}
-            className={inputBase}
+            className="bg-slate-950 border-slate-700 text-slate-200 focus-visible:ring-indigo-500"
           />
           <div className="w-full py-2 bg-slate-800/50 text-xs text-indigo-400/60 rounded flex justify-center items-center gap-1 border border-slate-700/50">
             <Sparkles size={12} /> AI Image Suggestions (Phase 4)
@@ -82,19 +91,14 @@ function renderField(
 
     case 'boolean':
       return (
-        <label className="flex items-center cursor-pointer gap-3">
-          <div className="relative">
-            <input
-              type="checkbox"
-              className="sr-only"
-              checked={!!value}
-              onChange={(e) => onChange(e.target.checked)}
-            />
-            <div className={`block w-10 h-6 rounded-full transition-colors ${value ? 'bg-indigo-500' : 'bg-slate-700'}`} />
-            <div className={`absolute left-1 top-1 bg-white w-4 h-4 rounded-full transition-transform ${value ? 'translate-x-4' : ''}`} />
-          </div>
+        <div className="flex items-center gap-3">
+          <Switch
+            checked={!!value}
+            onCheckedChange={(checked) => onChange(checked)}
+            className="data-[state=checked]:bg-indigo-600"
+          />
           <span className="text-sm text-slate-400">{value ? 'Enabled' : 'Disabled'}</span>
-        </label>
+        </div>
       );
 
     case 'array': {
@@ -146,11 +150,13 @@ function renderField(
   }
 }
 
+const selectClass = 'bg-slate-950 border-slate-700 text-slate-200 focus:ring-indigo-500';
+const selectContentClass = 'bg-slate-900 border-slate-700';
+const selectItemClass = 'text-slate-200 focus:bg-indigo-600 focus:text-white';
+
 function GlobalDesignPanel() {
   const store = useBuilderStore();
   const { globalTokens } = store;
-
-  const inputBase = 'w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-lg text-sm text-slate-200 focus:outline-none focus:border-indigo-500';
 
   return (
     <div>
@@ -173,13 +179,12 @@ function GlobalDesignPanel() {
                 type="color"
                 value={globalTokens.primaryColor}
                 onChange={(e) => store.updateGlobalTokens({ primaryColor: e.target.value })}
-                className="w-8 h-8 rounded cursor-pointer border-0 p-0 bg-transparent"
+                className="w-8 h-8 rounded cursor-pointer border-0 p-0 bg-transparent shrink-0"
               />
-              <input
-                type="text"
+              <Input
                 value={globalTokens.primaryColor}
                 onChange={(e) => store.updateGlobalTokens({ primaryColor: e.target.value })}
-                className="flex-1 px-3 py-1.5 bg-slate-950 border border-slate-700 rounded-lg text-sm text-slate-200 font-mono"
+                className="bg-slate-950 border-slate-700 text-slate-200 font-mono focus-visible:ring-indigo-500"
               />
             </div>
           </div>
@@ -190,13 +195,12 @@ function GlobalDesignPanel() {
                 type="color"
                 value={globalTokens.accentColor}
                 onChange={(e) => store.updateGlobalTokens({ accentColor: e.target.value })}
-                className="w-8 h-8 rounded cursor-pointer border-0 p-0 bg-transparent"
+                className="w-8 h-8 rounded cursor-pointer border-0 p-0 bg-transparent shrink-0"
               />
-              <input
-                type="text"
+              <Input
                 value={globalTokens.accentColor}
                 onChange={(e) => store.updateGlobalTokens({ accentColor: e.target.value })}
-                className="flex-1 px-3 py-1.5 bg-slate-950 border border-slate-700 rounded-lg text-sm text-slate-200 font-mono"
+                className="bg-slate-950 border-slate-700 text-slate-200 font-mono focus-visible:ring-indigo-500"
               />
             </div>
           </div>
@@ -206,28 +210,26 @@ function GlobalDesignPanel() {
           <h4 className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Typography</h4>
           <div>
             <label className="block text-xs font-medium text-slate-400 mb-2">Heading Font</label>
-            <select
-              value={globalTokens.headingFont}
-              onChange={(e) => store.updateGlobalTokens({ headingFont: e.target.value })}
-              className={inputBase}
-            >
-              <option value="Inter">Inter (Sans)</option>
-              <option value="Playfair Display">Playfair (Serif)</option>
-              <option value="Roboto Mono">Roboto (Mono)</option>
-              <option value="Georgia">Georgia (Classic Serif)</option>
-            </select>
+            <Select value={globalTokens.headingFont} onValueChange={(v) => store.updateGlobalTokens({ headingFont: v })}>
+              <SelectTrigger className={selectClass}><SelectValue /></SelectTrigger>
+              <SelectContent className={selectContentClass}>
+                <SelectItem value="Inter" className={selectItemClass}>Inter (Sans)</SelectItem>
+                <SelectItem value="Playfair Display" className={selectItemClass}>Playfair (Serif)</SelectItem>
+                <SelectItem value="Roboto Mono" className={selectItemClass}>Roboto (Mono)</SelectItem>
+                <SelectItem value="Georgia" className={selectItemClass}>Georgia (Classic Serif)</SelectItem>
+              </SelectContent>
+            </Select>
           </div>
           <div>
             <label className="block text-xs font-medium text-slate-400 mb-2">Body Font</label>
-            <select
-              value={globalTokens.bodyFont}
-              onChange={(e) => store.updateGlobalTokens({ bodyFont: e.target.value })}
-              className={inputBase}
-            >
-              <option value="Inter">Inter (Sans)</option>
-              <option value="Roboto Mono">Roboto (Mono)</option>
-              <option value="Georgia">Georgia (Serif)</option>
-            </select>
+            <Select value={globalTokens.bodyFont} onValueChange={(v) => store.updateGlobalTokens({ bodyFont: v })}>
+              <SelectTrigger className={selectClass}><SelectValue /></SelectTrigger>
+              <SelectContent className={selectContentClass}>
+                <SelectItem value="Inter" className={selectItemClass}>Inter (Sans)</SelectItem>
+                <SelectItem value="Roboto Mono" className={selectItemClass}>Roboto (Mono)</SelectItem>
+                <SelectItem value="Georgia" className={selectItemClass}>Georgia (Serif)</SelectItem>
+              </SelectContent>
+            </Select>
           </div>
         </div>
 
@@ -235,41 +237,38 @@ function GlobalDesignPanel() {
           <h4 className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Shape & Style</h4>
           <div>
             <label className="block text-xs font-medium text-slate-400 mb-2">Border Radius</label>
-            <select
-              value={globalTokens.borderRadius}
-              onChange={(e) => store.updateGlobalTokens({ borderRadius: e.target.value })}
-              className={inputBase}
-            >
-              <option value="0">Sharp (0px)</option>
-              <option value="0.25rem">Soft (4px)</option>
-              <option value="0.5rem">Rounded (8px)</option>
-              <option value="1rem">Rounder (16px)</option>
-              <option value="9999px">Pill</option>
-            </select>
+            <Select value={globalTokens.borderRadius} onValueChange={(v) => store.updateGlobalTokens({ borderRadius: v })}>
+              <SelectTrigger className={selectClass}><SelectValue /></SelectTrigger>
+              <SelectContent className={selectContentClass}>
+                <SelectItem value="0" className={selectItemClass}>Sharp (0px)</SelectItem>
+                <SelectItem value="0.25rem" className={selectItemClass}>Soft (4px)</SelectItem>
+                <SelectItem value="0.5rem" className={selectItemClass}>Rounded (8px)</SelectItem>
+                <SelectItem value="1rem" className={selectItemClass}>Rounder (16px)</SelectItem>
+                <SelectItem value="9999px" className={selectItemClass}>Pill</SelectItem>
+              </SelectContent>
+            </Select>
           </div>
           <div>
             <label className="block text-xs font-medium text-slate-400 mb-2">Button Style</label>
-            <select
-              value={globalTokens.buttonStyle}
-              onChange={(e) => store.updateGlobalTokens({ buttonStyle: e.target.value as 'filled' | 'outline' })}
-              className={inputBase}
-            >
-              <option value="filled">Filled</option>
-              <option value="outline">Outline</option>
-            </select>
+            <Select value={globalTokens.buttonStyle} onValueChange={(v) => store.updateGlobalTokens({ buttonStyle: v as 'filled' | 'outline' })}>
+              <SelectTrigger className={selectClass}><SelectValue /></SelectTrigger>
+              <SelectContent className={selectContentClass}>
+                <SelectItem value="filled" className={selectItemClass}>Filled</SelectItem>
+                <SelectItem value="outline" className={selectItemClass}>Outline</SelectItem>
+              </SelectContent>
+            </Select>
           </div>
           <div>
             <label className="block text-xs font-medium text-slate-400 mb-2">Shadow Style</label>
-            <select
-              value={globalTokens.shadowStyle}
-              onChange={(e) => store.updateGlobalTokens({ shadowStyle: e.target.value as 'none' | 'sm' | 'md' | 'lg' })}
-              className={inputBase}
-            >
-              <option value="none">None</option>
-              <option value="sm">Subtle</option>
-              <option value="md">Medium</option>
-              <option value="lg">Bold</option>
-            </select>
+            <Select value={globalTokens.shadowStyle} onValueChange={(v) => store.updateGlobalTokens({ shadowStyle: v as 'none' | 'sm' | 'md' | 'lg' })}>
+              <SelectTrigger className={selectClass}><SelectValue /></SelectTrigger>
+              <SelectContent className={selectContentClass}>
+                <SelectItem value="none" className={selectItemClass}>None</SelectItem>
+                <SelectItem value="sm" className={selectItemClass}>Subtle</SelectItem>
+                <SelectItem value="md" className={selectItemClass}>Medium</SelectItem>
+                <SelectItem value="lg" className={selectItemClass}>Bold</SelectItem>
+              </SelectContent>
+            </Select>
           </div>
         </div>
 
