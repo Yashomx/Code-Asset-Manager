@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "Page Builder"
+version = "1.0.0"
+id = "artifacts/page-builder"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 23230
+
+[services.development]
+run = "pnpm --filter @workspace/page-builder run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/page-builder", "run", "build" ]
+publicDir = "artifacts/page-builder/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "23230"
+BASE_PATH = "/"

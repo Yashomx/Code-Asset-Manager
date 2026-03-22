@@ -1,0 +1,117 @@
+import React, { useState, useEffect } from 'react';
+
+// Common wrapper styles to apply to all sections for consistent preview rendering
+const sectionWrapperClass = "w-full overflow-hidden flex flex-col relative";
+
+export const HeroSection = ({ props }: { props: any }) => {
+  const isSplit = props.layout === 'split';
+  const hasBgImage = props.backgroundType === 'image' && props.bgImage;
+  
+  return (
+    <div 
+      className={`${sectionWrapperClass} min-h-[500px] items-center justify-center py-20 px-6 sm:px-12 relative`}
+      style={{ 
+        backgroundColor: props.bgColor || 'var(--builder-primary)',
+        backgroundImage: hasBgImage ? `url(${props.bgImage})` : 'none',
+        backgroundSize: 'cover',
+        backgroundPosition: 'center'
+      }}
+    >
+      {hasBgImage && (
+        <div 
+          className="absolute inset-0 bg-black" 
+          style={{ opacity: (props.overlayOpacity || 50) / 100 }} 
+        />
+      )}
+      
+      <div className={`relative z-10 w-full max-w-6xl mx-auto flex ${isSplit ? 'flex-col md:flex-row text-left' : 'flex-col text-center items-center'} gap-12`}>
+        <div className={`flex-1 flex flex-col ${isSplit ? 'items-start' : 'items-center'} gap-6`}>
+          <h1 className="text-4xl md:text-6xl font-bold tracking-tight text-white" style={{ fontFamily: 'var(--builder-font-heading)' }}>
+            {props.headline}
+          </h1>
+          <p className="text-lg md:text-xl text-slate-200 max-w-2xl" style={{ fontFamily: 'var(--builder-font-body)' }}>
+            {props.subheadline}
+          </p>
+          {props.ctaText && (
+            <button className="mt-4 px-8 py-4 bg-white text-black font-semibold shadow-lg hover:shadow-xl transition-all hover:-translate-y-1" style={{ borderRadius: 'var(--builder-radius)' }}>
+              {props.ctaText}
+            </button>
+          )}
+        </div>
+        {isSplit && (
+          <div className="flex-1 w-full flex justify-center">
+             <div className="w-full max-w-md aspect-video bg-slate-800/50 rounded-xl border border-slate-700 backdrop-blur flex items-center justify-center">
+                <span className="text-slate-400">Media Area</span>
+             </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+export const FeaturesSection = ({ props }: { props: any }) => {
+  const isList = props.layout === 'list';
+  const items = Array.isArray(props.items) ? props.items : [];
+
+  return (
+    <div className={`${sectionWrapperClass} py-20 px-6 sm:px-12 bg-slate-50 dark:bg-slate-900`}>
+      <div className="max-w-6xl mx-auto w-full">
+        <div className="text-center mb-16">
+          <h2 className="text-3xl md:text-5xl font-bold text-slate-900 dark:text-white mb-4">{props.headline}</h2>
+          <p className="text-lg text-slate-600 dark:text-slate-400">{props.subheadline}</p>
+        </div>
+
+        <div className={isList ? 'flex flex-col gap-8 max-w-3xl mx-auto' : 'grid grid-cols-1 md:grid-cols-3 gap-8'}>
+          {items.map((item: any, i: number) => (
+            <div key={i} className={`bg-white dark:bg-slate-800 p-8 shadow-sm border border-slate-100 dark:border-slate-700 flex ${isList ? 'flex-row items-center gap-6' : 'flex-col items-center text-center'} hover:shadow-md transition-shadow`} style={{ borderRadius: 'var(--builder-radius)' }}>
+              <div className="w-12 h-12 shrink-0 rounded-full bg-indigo-100 dark:bg-indigo-900/50 text-indigo-600 dark:text-indigo-400 flex items-center justify-center mb-4">
+                <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" /></svg>
+              </div>
+              <div>
+                <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-2">{item.title}</h3>
+                <p className="text-slate-600 dark:text-slate-400">{item.description}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export const PricingSection = ({ props }: { props: any }) => {
+  const plans = Array.isArray(props.plans) ? props.plans : [];
+  
+  return (
+    <div className={`${sectionWrapperClass} py-24 px-6 sm:px-12 bg-white dark:bg-slate-950`}>
+      <div className="max-w-6xl mx-auto w-full">
+        <h2 className="text-3xl md:text-5xl font-bold text-center text-slate-900 dark:text-white mb-16">{props.headline}</h2>
+        
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-5xl mx-auto items-end">
+          {plans.map((plan: any, i: number) => (
+            <div key={i} className={`relative bg-slate-50 dark:bg-slate-900 p-8 border ${plan.popular ? 'border-indigo-500 shadow-xl md:-translate-y-4' : 'border-slate-200 dark:border-slate-800 shadow-sm'}`} style={{ borderRadius: 'var(--builder-radius)' }}>
+              {plan.popular && <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-indigo-500 text-white px-4 py-1 rounded-full text-sm font-bold tracking-wide">MOST POPULAR</div>}
+              <h3 className="text-2xl font-bold text-slate-900 dark:text-white">{plan.name}</h3>
+              <div className="my-6 flex items-baseline">
+                <span className="text-5xl font-extrabold text-slate-900 dark:text-white">{plan.price}</span>
+                <span className="text-slate-500 dark:text-slate-400 ml-2">{plan.period}</span>
+              </div>
+              <button className={`w-full py-3 font-bold mb-8 transition-all ${plan.popular ? 'bg-indigo-600 text-white hover:bg-indigo-700' : 'bg-slate-200 dark:bg-slate-800 text-slate-900 dark:text-white hover:bg-slate-300 dark:hover:bg-slate-700'}`} style={{ borderRadius: 'var(--builder-radius)' }}>
+                {plan.ctaText}
+              </button>
+              <ul className="space-y-4">
+                {(plan.features || []).map((f: string, j: number) => (
+                  <li key={j} className="flex items-center text-slate-600 dark:text-slate-300">
+                    <svg className="w-5 h-5 text-indigo-500 mr-3 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" /></svg>
+                    {f}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+};

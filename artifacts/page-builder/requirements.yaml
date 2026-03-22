@@ -1,0 +1,19 @@
+packages:
+  "@dnd-kit/core": "For drag and drop canvas reordering"
+  "@dnd-kit/sortable": "For sortable lists in canvas and layers"
+  "@dnd-kit/utilities": "Utilities for dnd-kit"
+  "framer-motion": "For animations and transitions in the editor"
+  "zustand": "For complex builder state management (history, sections, tokens)"
+  "nanoid": "For generating unique section and page IDs"
+  "qrcode.react": "For the publish modal QR code"
+  "date-fns": "For formatting countdown timers"
+  "lucide-react": "For UI icons"
+
+images:
+  - path: "artifacts/page-builder/public/images/device-frame.png"
+    description: "A minimalist, dark-themed smartphone device mockup frame with an empty transparent screen area, used for wrapping mobile previews"
+    aspect_ratio: "9:16"
+
+notes:
+  - Phase 1 & 2 implementation: full frontend builder without backend persistence (uses localStorage).
+  - All UI is forced into a professional dark mode.

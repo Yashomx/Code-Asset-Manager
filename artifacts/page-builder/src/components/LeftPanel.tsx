@@ -1,0 +1,126 @@
+import React, { useState } from 'react';
+import { useBuilderStore } from '../store/useBuilderStore';
+import { SectionType } from '../types/builder';
+import { Layers, LayoutTemplate, FileText, Plus, GripVertical, Trash2, Eye } from 'lucide-react';
+import { DndContext, closestCenter } from '@dnd-kit/core';
+import { arrayMove, SortableContext, verticalListSortingStrategy, useSortable } from '@dnd-kit/sortable';
+import { CSS } from '@dnd-kit/utilities';
+
+const BLOCKS: { category: string, items: { type: SectionType, label: string }[] }[] = [
+  { category: 'Hero & Video', items: [{ type: 'hero', label: 'Hero Section' }, { type: 'vsl', label: 'Video Sales Letter' }] },
+  { category: 'Content', items: [{ type: 'features', label: 'Features Grid' }, { type: 'testimonials', label: 'Testimonials' }, { type: 'faq', label: 'FAQ Accordion' }, { type: 'testimonial_carousel', label: 'Testimonial Carousel' }, { type: 'image_gallery', label: 'Image Gallery' }] },
+  { category: 'Conversion', items: [{ type: 'cta', label: 'Call to Action' }, { type: 'countdown', label: 'Countdown Timer' }, { type: 'checkout', label: 'Checkout Form' }, { type: 'order_bump', label: 'Order Bump' }, { type: 'upsell', label: 'Upsell / OTO' }] },
+  { category: 'Page Templates', items: [{ type: 'pricing', label: 'Pricing Table' }, { type: 'thank_you', label: 'Thank You Page' }, { type: 'webinar', label: 'Webinar Reg' }] },
+];
+
+function SortableLayerItem({ section, index }: { section: any, index: number }) {
+  const { attributes, listeners, setNodeRef, transform, transition } = useSortable({ id: section.id });
+  const selectSection = useBuilderStore(s => s.selectSection);
+  const selectedSectionId = useBuilderStore(s => s.selectedSectionId);
+  const removeSection = useBuilderStore(s => s.removeSection);
+
+  const style = { transform: CSS.Transform.toString(transform), transition };
+
+  return (
+    <div 
+      ref={setNodeRef} 
+      style={style} 
+      className={`flex items-center p-3 mb-2 rounded-lg border cursor-pointer ${selectedSectionId === section.id ? 'bg-indigo-950 border-indigo-500/50' : 'bg-slate-800/50 border-slate-700/50 hover:bg-slate-800'}`}
+      onClick={() => selectSection(section.id)}
+    >
+      <div {...attributes} {...listeners} className="text-slate-500 hover:text-white cursor-grab px-1 -ml-1">
+        <GripVertical size={14} />
+      </div>
+      <div className="flex-1 ml-2 font-medium text-sm text-slate-200">
+        {section.type.toUpperCase()}
+      </div>
+      <div className="flex items-center gap-1 opacity-50 hover:opacity-100 transition-opacity">
+        <button className="p-1 hover:text-white"><Eye size={14} /></button>
+        <button className="p-1 hover:text-red-400" onClick={(e) => { e.stopPropagation(); removeSection(section.id); }}><Trash2 size={14} /></button>
+      </div>
+    </div>
+  );
+}
+
+export function LeftPanel() {
+  const [activeTab, setActiveTab] = useState<'blocks' | 'layers' | 'pages'>('blocks');
+  const store = useBuilderStore();
+  const activePage = store.pages.find(p => p.id === store.activePageId);
+  const sections = activePage?.sections || [];
+
+  return (
+    <div className="w-[280px] bg-slate-900 border-r border-slate-800 flex flex-col h-full shrink-0">
+      <div className="flex border-b border-slate-800">
+        <button onClick={() => setActiveTab('blocks')} className={`flex-1 py-4 flex flex-col items-center gap-1 text-xs font-medium border-b-2 transition-colors ${activeTab === 'blocks' ? 'border-indigo-500 text-indigo-400' : 'border-transparent text-slate-400 hover:text-slate-200'}`}>
+          <LayoutTemplate size={18} /> Blocks
+        </button>
+        <button onClick={() => setActiveTab('layers')} className={`flex-1 py-4 flex flex-col items-center gap-1 text-xs font-medium border-b-2 transition-colors ${activeTab === 'layers' ? 'border-indigo-500 text-indigo-400' : 'border-transparent text-slate-400 hover:text-slate-200'}`}>
+          <Layers size={18} /> Layers
+        </button>
+        <button onClick={() => setActiveTab('pages')} className={`flex-1 py-4 flex flex-col items-center gap-1 text-xs font-medium border-b-2 transition-colors ${activeTab === 'pages' ? 'border-indigo-500 text-indigo-400' : 'border-transparent text-slate-400 hover:text-slate-200'}`}>
+          <FileText size={18} /> Pages
+        </button>
+      </div>
+
+      <div className="flex-1 overflow-y-auto p-4 custom-scrollbar">
+        {activeTab === 'blocks' && (
+          <div className="space-y-6">
+            {BLOCKS.map(cat => (
+              <div key={cat.category}>
+                <h4 className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-3">{cat.category}</h4>
+                <div className="grid grid-cols-2 gap-2">
+                  {cat.items.map(item => (
+                    <button 
+                      key={item.type}
+                      onClick={() => store.addSection(item.type)}
+                      className="p-3 bg-slate-800/50 hover:bg-slate-800 border border-slate-700/50 hover:border-indigo-500/30 rounded-xl flex flex-col items-center justify-center text-center gap-2 transition-all hover:scale-[1.02]"
+                    >
+                      <div className="w-8 h-8 rounded bg-slate-700 flex items-center justify-center text-slate-400">
+                        <Plus size={16} />
+                      </div>
+                      <span className="text-[10px] leading-tight text-slate-300 font-medium">{item.label}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {activeTab === 'layers' && (
+          <div>
+             {sections.length === 0 ? (
+               <p className="text-slate-500 text-sm text-center mt-10">No sections added yet.</p>
+             ) : (
+               <DndContext collisionDetection={closestCenter} onDragEnd={(e) => {
+                 const { active, over } = e;
+                 if (active.id !== over?.id) {
+                   const oldIdx = sections.findIndex(s => s.id === active.id);
+                   const newIdx = sections.findIndex(s => s.id === over?.id);
+                   store.moveSection(oldIdx, newIdx);
+                 }
+               }}>
+                 <SortableContext items={sections.map(s => s.id)} strategy={verticalListSortingStrategy}>
+                   {sections.map((s, i) => <SortableLayerItem key={s.id} section={s} index={i} />)}
+                 </SortableContext>
+               </DndContext>
+             )}
+          </div>
+        )}
+
+        {activeTab === 'pages' && (
+          <div className="space-y-2">
+             <button className="w-full py-2 bg-indigo-600/10 text-indigo-400 hover:bg-indigo-600/20 rounded-lg text-sm font-medium border border-indigo-500/20 flex items-center justify-center gap-2 mb-4">
+                <Plus size={16} /> Add New Page
+             </button>
+             {store.pages.map(p => (
+               <div key={p.id} className={`p-3 rounded-lg border text-sm font-medium cursor-pointer ${store.activePageId === p.id ? 'bg-indigo-600 border-indigo-500 text-white' : 'bg-slate-800 border-slate-700 text-slate-300 hover:bg-slate-700'}`}>
+                 {p.name}
+               </div>
+             ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

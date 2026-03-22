@@ -1,0 +1,97 @@
+import React from 'react';
+import { DndContext, closestCenter, KeyboardSensor, PointerSensor, useSensor, useSensors } from '@dnd-kit/core';
+import { arrayMove, SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable';
+import { useBuilderStore } from '../store/useBuilderStore';
+import { SectionWrapper } from './SectionWrapper';
+import { ArrowRight } from 'lucide-react';
+
+export function Canvas() {
+  const store = useBuilderStore();
+  const activePage = store.pages.find(p => p.id === store.activePageId);
+  const sections = activePage?.sections || [];
+  
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
+    useSensor(KeyboardSensor)
+  );
+
+  const handleDragEnd = (event: any) => {
+    const { active, over } = event;
+    if (active.id !== over?.id) {
+      const oldIndex = sections.findIndex(s => s.id === active.id);
+      const newIndex = sections.findIndex(s => s.id === over?.id);
+      store.moveSection(oldIndex, newIndex);
+    }
+  };
+
+  // Compute container width based on preview mode
+  let containerWidthClass = "max-w-full";
+  let wrapperClass = "w-full min-h-full flex flex-col bg-slate-900";
+  
+  if (store.previewMode === 'mobile') {
+    containerWidthClass = "w-[375px] shrink-0";
+    wrapperClass = "w-full min-h-full flex items-center justify-center bg-slate-950 py-12";
+  } else if (store.previewMode === 'tablet') {
+    containerWidthClass = "w-[768px] shrink-0";
+    wrapperClass = "w-full min-h-full flex items-start justify-center bg-slate-950 py-8";
+  }
+
+  return (
+    <div 
+      className="flex-1 overflow-y-auto overflow-x-hidden relative"
+      onClick={() => store.selectSection(null)}
+    >
+      <div className={wrapperClass}>
+        <div className={`${containerWidthClass} bg-slate-900 shadow-2xl relative transition-all duration-300 origin-top`}>
+          
+          {store.previewMode === 'mobile' && (
+             <div className="absolute -inset-4 border-[12px] border-slate-800 rounded-[3rem] pointer-events-none z-50">
+                <div className="absolute top-0 left-1/2 -translate-x-1/2 w-32 h-6 bg-slate-800 rounded-b-xl"></div>
+             </div>
+          )}
+
+          <div className="w-full min-h-[80vh] flex flex-col bg-white overflow-hidden relative z-10" style={store.previewMode === 'mobile' ? { borderRadius: '2rem' } : {}}>
+            {sections.length === 0 ? (
+              <div className="flex-1 flex flex-col items-center justify-center text-slate-500 h-full">
+                <div className="w-24 h-24 border-2 border-dashed border-slate-300 rounded-xl flex items-center justify-center mb-6">
+                   <ArrowRight size={32} className="text-slate-300" />
+                </div>
+                <h3 className="text-xl font-medium text-slate-900">Your page is empty</h3>
+                <p className="mt-2">Drag or click sections from the Blocks panel to begin.</p>
+              </div>
+            ) : (
+              <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
+                <SortableContext items={sections.map(s => s.id)} strategy={verticalListSortingStrategy}>
+                  {sections.map((section, index) => (
+                    <SectionWrapper 
+                      key={section.id} 
+                      section={section} 
+                      index={index} 
+                      totalSections={sections.length} 
+                    />
+                  ))}
+                </SortableContext>
+              </DndContext>
+            )}
+
+            {/* Smart Recommendation Bar */}
+            {sections.length >= 3 && (
+              <div className="bg-indigo-50 border border-indigo-100 p-4 m-8 rounded-xl flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div className="flex items-center gap-3">
+                  <span className="text-xl">💡</span>
+                  <p className="text-indigo-900 font-medium">Pages with testimonials convert 34% better.</p>
+                </div>
+                <button 
+                  onClick={(e) => { e.stopPropagation(); store.addSection('testimonials'); }}
+                  className="px-4 py-2 bg-indigo-600 text-white rounded-lg text-sm font-bold hover:bg-indigo-700"
+                >
+                  Add Testimonials
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
