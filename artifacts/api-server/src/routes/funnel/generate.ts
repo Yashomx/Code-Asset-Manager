@@ -1,6 +1,22 @@
-import { Router } from "express";
+import { Router, type Request } from "express";
 
 const router = Router();
+
+const RATE_LIMIT_WINDOW_MS = 60_000;
+const RATE_LIMIT_MAX = 5;
+const rateLimitMap = new Map<string, { count: number; resetAt: number }>();
+
+function checkRateLimit(req: Request): boolean {
+  const ip = (req.headers["x-forwarded-for"] as string | undefined)?.split(",")[0]?.trim() ?? req.socket.remoteAddress ?? "unknown";
+  const now = Date.now();
+  const entry = rateLimitMap.get(ip);
+  if (!entry || now > entry.resetAt) {
+    rateLimitMap.set(ip, { count: 1, resetAt: now + RATE_LIMIT_WINDOW_MS });
+    return true;
+  }
+  entry.count += 1;
+  return entry.count <= RATE_LIMIT_MAX;
+}
 
 function getAnthropicClient() {
   if (!process.env.AI_INTEGRATIONS_ANTHROPIC_BASE_URL || !process.env.AI_INTEGRATIONS_ANTHROPIC_API_KEY) {
@@ -30,6 +46,11 @@ router.post("/generate", async (req, res) => {
     offer: string;
     steps: Array<{ type: string; name: string }>;
   };
+
+  if (!checkRateLimit(req)) {
+    res.status(429).json({ error: "Too many requests. Please wait a minute before generating again." });
+    return;
+  }
 
   if (!offer || typeof offer !== "string" || !steps || !Array.isArray(steps) || steps.length === 0) {
     res.status(400).json({ error: "offer and steps are required" });
