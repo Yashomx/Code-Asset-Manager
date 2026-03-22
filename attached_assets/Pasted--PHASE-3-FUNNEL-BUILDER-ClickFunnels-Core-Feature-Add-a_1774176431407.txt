@@ -1,0 +1,151 @@
+## PHASE 3 — FUNNEL BUILDER (ClickFunnels Core Feature)
+
+Add a "Funnels" mode alongside the current page builder. This is the key ClickFunnels-equivalent feature.
+
+### Funnel Flow View
+- New top-level tab/route: "Funnels"
+- Visual funnel builder: horizontal flow diagram of pages (opt-in → sales → order bump → upsell → thank you)
+- Each step is a card showing: page name, type badge (Opt-in / Sales / Upsell / Downsell / Thank You / Webinar / Checkout), thumbnail preview, conversion rate placeholder
+- Click "+" between steps to add a new funnel step
+- Click a step card to open it in the page builder
+- Drag to reorder steps
+
+### Funnel Step Types
+Each step type has a pre-built AI-generated template when added:
+- Opt-in Page — headline, subheadline, email capture form, privacy note
+- Sales Page — long-form: VSL hero, features, testimonials, pricing, guarantee, CTA
+- Order Bump — compact upsell shown on checkout
+- Upsell Page (OTO) — "Wait! Special one-time offer" layout
+- Downsell Page — discounted version offer
+- Thank You Page — confirmation + next steps + social share
+- Webinar Registration — date/time, host bio, what you'll learn, registration form
+- Checkout Page — order summary + payment form (Stripe placeholder)
+
+### Funnel AI Generation
+- "Generate Entire Funnel" button: user describes their product/offer in a text area
+- Claude generates all pages for a complete funnel (opt-in → sales → thank you) in sequence
+- Each page gets appropriate sections and copy automatically
+- Show a multi-step progress indicator while generating
+
+---
+
+## PHASE 4 — SECTION LIBRARY & TEMPLATES
+
+### Template Library Modal
+- "Templates" button in the top toolbar opens a full-screen modal
+- Left sidebar: categories (All, Hero, Features, Pricing, Testimonials, FAQ, CTA, Funnels, Industry)
+- Grid of template preview cards (screenshot-style previews rendered as mini canvas)
+- Filter by: Free / Pro tag, Dark / Light theme
+- Click template to preview full-page, then "Use This Template" to load it
+
+### Save Custom Section
+- Right-click any section on canvas → "Save as Template"
+- Saved templates appear in a "My Saved" category in the Blocks panel
+- Persist saved templates in localStorage
+
+### Section Variants
+- Each block type in the left panel shows 2–4 style variants on hover (like Elementor's widget hover)
+- E.g., hero_centered has variants: Minimal, Bold, Gradient, Dark
+
+---
+
+## PHASE 5 — AI UPGRADES
+
+### AI Edit Mode (Most Important)
+- "AI Edit" button in the floating section toolbar (pencil+sparkle icon)
+- Opens a small popover with a text input: "What do you want to change?"
+- Examples: "Make this more urgent", "Rewrite for a B2B audience", "Change the CTA to focus on free trial"
+- Claude edits only that section's props and returns updated JSON
+- Apply change with animation (section flashes indigo briefly)
+
+### AI Copywriting Assist
+- In the right panel, next to every text field, show a small ✨ button
+- Click it → popover with: "Improve", "Make shorter", "Make more persuasive", "Translate to Hindi"
+- Claude rewrites just that field and fills it back in
+
+### AI Image Suggestion
+- When an image URL field is empty, show "AI Suggest Image" button
+- Claude suggests a descriptive prompt, then calls Unsplash API (https://source.unsplash.com/1600x900/?{keyword}) to fill in a relevant stock photo
+
+### Smart Section Recommendations
+- After the user adds 3+ sections, show a subtle recommendation bar below the canvas: "💡 Pages with a testimonials section convert 34% better. Add one?" with a one-click add button
+
+---
+
+## PHASE 6 — GLOBAL STYLES & DESIGN SYSTEM
+
+### Global Design Tokens Panel (new tab in right panel when nothing selected)
+- Primary Color, Secondary Color, Accent Color — color pickers
+- Body Font, Heading Font — dropdowns
+- Base font size, heading scale ratio
+- Border radius preset (Sharp 0px / Soft 4px / Rounded 8px / Pill 24px)
+- Shadow style (None / Subtle / Medium / Strong)
+- Button style default (Filled / Outline)
+- All changes propagate live to all sections on canvas
+
+### CSS Variables System
+- All design tokens are stored as CSS custom properties on :root
+- Sections reference var(--color-primary), var(--font-heading), etc.
+- This ensures global style changes are instant with zero re-renders
+
+---
+
+## PHASE 7 — EXPORT & PUBLISH
+
+### Enhanced HTML Export
+Current export is basic. Upgrade to:
+- Minified, production-ready single HTML file
+- All CSS inlined with a clean <style> block (no Tailwind CDN — inline only what's used via PurgeCSS logic)
+- All animations preserved as inline keyframes
+- Countdown timer JS, accordion JS, carousel JS all bundled inline
+- Open Graph meta tags generated from page title
+- Schema.org JSON-LD for FAQ sections (if present)
+- Export as ZIP option: index.html + assets folder for any referenced images
+
+### Publish to Subdomain (Replit-compatible)
+- "Publish" button triggers a backend call to the Express API server (artifacts/api-server)
+- API stores page JSON in PostgreSQL (add a `pages` table via Drizzle: id, slug, title, content JSONB, created_at, updated_at)
+- Returns a public URL: /p/{slug}
+- Server-side renders the page HTML from stored JSON and serves it at that route
+- Show published URL in a modal with copy button and QR code (use qrcode.react)
+
+---
+
+## PHASE 8 — PERFORMANCE & UX POLISH
+
+### Autosave
+- Autosave to localStorage every 30 seconds with debounce
+- Show "Saved" / "Saving..." indicator in top toolbar
+- On load, detect saved state and show "Restore previous session?" toast
+
+### Version History
+- "History" button in toolbar opens a right-side drawer
+- Shows a list of autosave snapshots (timestamp + section count)
+- Click any snapshot to preview it, then "Restore" to apply
+
+### Responsive Preview
+- Expand mobile preview to include: Mobile (375px) / Tablet (768px) / Desktop (1280px) / Wide (1920px)
+- Show device frame (phone/tablet mockup) around the canvas in mobile/tablet mode
+- Some section props can be overridden per breakpoint (font size, padding, show/hide toggle)
+
+### Keyboard Shortcuts Panel
+- Press ? to open a keyboard shortcuts reference modal
+
+### Accessibility
+- All color pickers show a contrast ratio indicator (WCAG AA/AAA)
+- Warn if text color vs background fails AA contrast
+
+---
+
+## TECHNICAL REQUIREMENTS
+
+- All new UI components use the existing shadcn/ui setup (components.json is already configured)
+- Use framer-motion (already in dependencies) for all animations
+- Add @dnd-kit/core and @dnd-kit/sortable for drag-and-drop
+- Add qrcode.react for QR codes on publish
+- New Drizzle schema additions: pages table (id uuid PK, slug text unique, title text, content jsonb, published boolean default false, created_at timestamp, updated_at timestamp)
+- New API routes in artifacts/api-server/src/routes/: POST /api/pages, GET /api/pages/:slug, PUT /api/pages/:slug, DELETE /api/pages/:slug
+- Add to OpenAPI spec (lib/api-spec/openapi.yaml) and regenerate with `pnpm --filter @workspace/api-spec run codegen`
+- Keep all existing section types working — do not break or remove any
+
+Do the work incrementally: Phase 1 first (canvas core), then Phase 2 (right panel), then Phase 3 (funnels), then remaining phases in order. After each phase, confirm it works before moving to the next.
