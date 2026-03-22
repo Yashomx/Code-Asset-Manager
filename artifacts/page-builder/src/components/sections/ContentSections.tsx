@@ -27,7 +27,7 @@ export const TestimonialsSection = ({ props }: { props: TestimonialsProps }) => 
     <div className={`${sectionWrapperClass} py-20 px-6 sm:px-12`} style={{ backgroundColor: bg }}>
       <div className="max-w-6xl mx-auto w-full">
         <h2 className="text-3xl md:text-5xl font-bold text-center text-slate-900 mb-16">{props.headline}</h2>
-        <div className={`grid gap-${isWall ? '4' : '8'} ${isMasonry || isWall ? 'grid-cols-1 md:grid-cols-3' : 'grid-cols-1 md:grid-cols-2'}`}>
+        <div className={`grid ${isWall ? 'gap-4' : 'gap-8'} ${isMasonry || isWall ? 'grid-cols-1 md:grid-cols-3' : 'grid-cols-1 md:grid-cols-2'}`}>
           {items.map((item, i) => (
             <div key={i} className={`bg-slate-50 border border-slate-100 ${isWall ? 'p-5' : 'p-8'} shadow-sm hover:shadow-md transition-shadow`} style={{ borderRadius: 'var(--builder-radius)' }}>
               <div className="flex gap-1 mb-4">

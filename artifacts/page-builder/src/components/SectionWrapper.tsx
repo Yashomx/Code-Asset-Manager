@@ -5,7 +5,7 @@ import { Section } from '../types/builder';
 import { SectionRenderer } from './sections/SectionRenderer';
 import { useBuilderStore } from '../store/useBuilderStore';
 import { Trash2, Copy, ChevronUp, ChevronDown, GripVertical, Sparkles, Bookmark, Check } from 'lucide-react';
-import { saveBlock } from './TemplatesModal';
+import { saveBlock } from '../lib/savedBlocks';
 import { toast } from 'sonner';
 import { nanoid } from 'nanoid';
 
@@ -183,7 +183,7 @@ export function SectionWrapper({ section, index, totalSections }: Props) {
             className="w-full flex items-center gap-2.5 px-3 py-2 text-sm text-slate-300 hover:bg-indigo-600/20 hover:text-indigo-300 transition-colors"
           >
             <Bookmark size={14} className="text-indigo-400" />
-            Save as Block…
+            Save as Template…
           </button>
           <div className="h-px bg-slate-800 my-1" />
           <button

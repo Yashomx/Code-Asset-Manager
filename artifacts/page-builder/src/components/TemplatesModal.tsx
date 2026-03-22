@@ -3,40 +3,12 @@ import { useBuilderStore } from '../store/useBuilderStore';
 import { PAGE_TEMPLATES, TEMPLATE_CATEGORIES } from '../lib/pageTemplates';
 import type { PageTemplate } from '../lib/pageTemplates';
 import { SECTION_DEFAULTS } from '../lib/sectionDefaults';
+import { getSavedBlocks, deleteSavedBlock } from '../lib/savedBlocks';
+import type { SavedBlock } from '../lib/savedBlocks';
 import { X, Search, LayoutTemplate, RefreshCw, Plus, Bookmark, Trash2, ArrowLeft, Eye } from 'lucide-react';
 import { toast } from 'sonner';
 import { nanoid } from 'nanoid';
 import type { Section, SectionType } from '../types/builder';
-
-export interface SavedBlock {
-  id: string;
-  name: string;
-  savedAt: string;
-  section: { type: SectionType; props: Record<string, unknown> };
-}
-
-const SAVED_BLOCKS_KEY = 'builder_saved_blocks';
-
-export function getSavedBlocks(): SavedBlock[] {
-  try {
-    const raw = localStorage.getItem(SAVED_BLOCKS_KEY);
-    return raw ? (JSON.parse(raw) as SavedBlock[]) : [];
-  } catch {
-    return [];
-  }
-}
-
-export function saveBlock(block: SavedBlock): void {
-  const current = getSavedBlocks();
-  localStorage.setItem(SAVED_BLOCKS_KEY, JSON.stringify([...current, block]));
-  window.dispatchEvent(new CustomEvent('savedBlocksChanged'));
-}
-
-export function deleteSavedBlock(id: string): void {
-  const current = getSavedBlocks();
-  localStorage.setItem(SAVED_BLOCKS_KEY, JSON.stringify(current.filter(b => b.id !== id)));
-  window.dispatchEvent(new CustomEvent('savedBlocksChanged'));
-}
 
 export function SectionWireframe({ type, compact = false }: { type: SectionType; compact?: boolean }) {
   const h = compact ? 'h-6' : 'h-10';
@@ -532,7 +504,7 @@ export function TemplatesModal({ onClose }: { onClose: () => void }) {
                     <div className="h-full flex flex-col items-center justify-center text-center gap-3">
                       <Bookmark size={40} className="text-slate-700" />
                       <p className="text-slate-400 font-semibold">No saved blocks yet</p>
-                      <p className="text-slate-600 text-sm max-w-xs">Right-click any section on the canvas and choose "Save as Block" to save it here.</p>
+                      <p className="text-slate-600 text-sm max-w-xs">Right-click any section on the canvas and choose "Save as Template" to save it here.</p>
                     </div>
                   ) : (
                     <div className="grid grid-cols-4 gap-4">
