@@ -131,6 +131,54 @@ export const SECTION_DEFAULTS: {
   }
 };
 
+export interface SectionVariant {
+  id: string;
+  label: string;
+  description: string;
+  icon: string;
+  props: Record<string, unknown>;
+}
+
+export const SECTION_VARIANTS: Partial<Record<SectionType, SectionVariant[]>> = {
+  hero: [
+    { id: 'centered', label: 'Centered', description: 'Full-width centered text and CTA', icon: 'center', props: { layout: 'centered', backgroundType: 'solid' } },
+    { id: 'split', label: 'Split', description: 'Text on left, media/image on right', icon: 'split', props: { layout: 'split', backgroundType: 'solid' } },
+    { id: 'video', label: 'Video Hero', description: 'Text alongside embedded video', icon: 'video', props: { layout: 'video', backgroundType: 'solid' } },
+    { id: 'image-bg', label: 'Image BG', description: 'Full-bleed background image with overlay', icon: 'image', props: { layout: 'centered', backgroundType: 'image' } },
+  ],
+  features: [
+    { id: 'grid', label: 'Grid', description: 'Icon cards in a responsive grid', icon: 'grid', props: { layout: 'grid' } },
+    { id: 'list', label: 'List', description: 'Vertical list with checkmarks', icon: 'list', props: { layout: 'list' } },
+    { id: 'alternating', label: 'Alternating', description: 'Feature rows alternating left/right', icon: 'alt', props: { layout: 'alternating' } },
+  ],
+  testimonials: [
+    { id: 'grid', label: 'Grid', description: 'Cards in a grid layout', icon: 'grid', props: { layout: 'grid' } },
+    { id: 'masonry', label: 'Masonry', description: 'Pinterest-style staggered grid', icon: 'masonry', props: { layout: 'masonry' } },
+    { id: 'wall', label: 'Wall', description: 'Compact wall of testimonials', icon: 'wall', props: { layout: 'wall' } },
+  ],
+  cta: [
+    { id: 'brand', label: 'Brand Color', description: 'Uses your primary brand color', icon: 'brand', props: { bgColor: 'var(--builder-primary)' } },
+    { id: 'dark', label: 'Dark', description: 'Dark navy background', icon: 'dark', props: { bgColor: '#0f172a' } },
+    { id: 'light', label: 'Light', description: 'Light background, dark text', icon: 'light', props: { bgColor: '#f8fafc' } },
+    { id: 'gradient', label: 'Gradient', description: 'Gradient from brand to accent', icon: 'gradient', props: { bgColor: 'linear-gradient(135deg, var(--builder-primary), var(--builder-accent))' } },
+  ],
+  pricing: [
+    { id: 'cards', label: 'Cards', description: 'Side-by-side pricing cards', icon: 'cards', props: { layout: 'cards' } },
+    { id: 'compact', label: 'Compact', description: 'Stacked compact list', icon: 'compact', props: { layout: 'compact' } },
+    { id: 'centered', label: 'Centered', description: 'Single plan, centered focus', icon: 'center', props: { layout: 'centered' } },
+  ],
+  faq: [
+    { id: 'accordion', label: 'Accordion', description: 'Collapsible accordion items', icon: 'accordion', props: { layout: 'accordion' } },
+    { id: 'two-col', label: 'Two Column', description: 'Q&A in two columns', icon: 'cols', props: { layout: 'two-col' } },
+    { id: 'simple', label: 'Simple List', description: 'Plain visible Q&A list', icon: 'list', props: { layout: 'simple' } },
+  ],
+  countdown: [
+    { id: 'dark', label: 'Dark', description: 'Dark background with large digits', icon: 'dark', props: { bgColor: '#1e293b' } },
+    { id: 'brand', label: 'Brand', description: 'Your brand primary color', icon: 'brand', props: { bgColor: 'var(--builder-primary)' } },
+    { id: 'red', label: 'Urgent Red', description: 'Red urgency countdown', icon: 'urgent', props: { bgColor: '#991b1b' } },
+  ],
+};
+
 // Define schemas for the property editor
 export const SECTION_SCHEMAS: Record<SectionType, SectionSchemaField[]> = {
   hero: [

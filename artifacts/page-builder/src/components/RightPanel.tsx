@@ -1,8 +1,8 @@
 import React from 'react';
 import { useBuilderStore } from '../store/useBuilderStore';
-import { SECTION_SCHEMAS } from '../lib/sectionDefaults';
+import { SECTION_SCHEMAS, SECTION_VARIANTS } from '../lib/sectionDefaults';
 import type { SectionSchemaField } from '../types/builder';
-import { Settings, SlidersHorizontal, Sparkles } from 'lucide-react';
+import { Settings, SlidersHorizontal, Sparkles, Layers } from 'lucide-react';
 import { Input } from './ui/input';
 import { Textarea } from './ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
@@ -292,6 +292,7 @@ export function RightPanel() {
   const store = useBuilderStore();
   const activePage = store.pages.find(p => p.id === store.activePageId);
   const selectedSection = activePage?.sections.find(s => s.id === store.selectedSectionId);
+  const variants = selectedSection ? (SECTION_VARIANTS[selectedSection.type] ?? null) : null;
 
   return (
     <div className="w-[300px] bg-slate-900 border-l border-slate-800 h-full overflow-y-auto shrink-0 custom-scrollbar">
@@ -303,6 +304,43 @@ export function RightPanel() {
               {selectedSection.type.replace(/_/g, ' ')} Settings
             </h3>
           </div>
+
+          {variants && variants.length > 0 && (
+            <div className="p-4 border-b border-slate-800 bg-slate-900/60">
+              <div className="flex items-center gap-2 mb-3">
+                <Layers size={13} className="text-slate-500" />
+                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Layout Variants</span>
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                {variants.map(variant => {
+                  const sectionProps = selectedSection.props as unknown as Record<string, FieldValue>;
+                  const isActive = variant.props.layout
+                    ? sectionProps.layout === variant.props.layout
+                    : variant.props.bgColor
+                    ? sectionProps.bgColor === variant.props.bgColor
+                    : false;
+                  return (
+                    <button
+                      key={variant.id}
+                      onClick={() => store.updateSection(
+                        selectedSection.id,
+                        variant.props as Parameters<typeof store.updateSection>[1]
+                      )}
+                      className={`text-left p-2.5 rounded-lg border transition-all ${
+                        isActive
+                          ? 'border-indigo-500 bg-indigo-600/15 text-indigo-300'
+                          : 'border-slate-700 bg-slate-800/40 text-slate-400 hover:border-slate-600 hover:bg-slate-800 hover:text-slate-200'
+                      }`}
+                    >
+                      <div className="text-xs font-semibold leading-tight">{variant.label}</div>
+                      <div className="text-[10px] mt-0.5 leading-snug opacity-70">{variant.description}</div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
           <div className="p-5 space-y-6">
             {(SECTION_SCHEMAS[selectedSection.type] || []).map((field) => (
               <div key={field.key}>

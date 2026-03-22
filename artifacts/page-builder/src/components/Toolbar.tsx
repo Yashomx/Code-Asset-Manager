@@ -1,81 +1,9 @@
 import React, { useState } from 'react';
 import { useBuilderStore } from '../store/useBuilderStore';
 import { exportPageAsHtml } from '../lib/exportHtml';
-import type { SectionType } from '../types/builder';
+import { TemplatesModal } from './TemplatesModal';
 import { Undo2, Redo2, Monitor, Tablet, Smartphone, Download, Globe, LayoutTemplate, Check, X, GitFork, FileEdit } from 'lucide-react';
 import { toast } from 'sonner';
-
-function TemplatesModal({ onClose }: { onClose: () => void }) {
-  const store = useBuilderStore();
-  const templates: { name: string; desc: string; sections: SectionType[] }[] = [
-    {
-      name: 'Sales Funnel',
-      desc: 'Hero + Features + Testimonials + CTA',
-      sections: ['hero', 'features', 'testimonials', 'cta'],
-    },
-    {
-      name: 'Lead Gen Page',
-      desc: 'VSL + Countdown + Checkout',
-      sections: ['vsl', 'countdown', 'checkout'],
-    },
-    {
-      name: 'Webinar Funnel',
-      desc: 'Hero + Webinar Registration + FAQ',
-      sections: ['hero', 'webinar', 'faq'],
-    },
-    {
-      name: 'Product Launch',
-      desc: 'Hero + Features + Pricing + Testimonials + CTA',
-      sections: ['hero', 'features', 'pricing', 'testimonials', 'cta'],
-    },
-  ];
-
-  const applyTemplate = (sections: SectionType[]) => {
-    sections.forEach(type => store.addSection(type));
-    onClose();
-    toast.success('Template applied!', { description: `${sections.length} sections added to your page.` });
-  };
-
-  return (
-    <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-[100] flex items-center justify-center p-4" onClick={onClose}>
-      <div
-        className="bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl w-full max-w-2xl max-h-[80vh] overflow-y-auto"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div className="p-6 border-b border-slate-800 flex items-center justify-between">
-          <div>
-            <h2 className="text-xl font-bold text-white">Page Templates</h2>
-            <p className="text-sm text-slate-400 mt-1">Choose a template to get started quickly</p>
-          </div>
-          <button onClick={onClose} className="p-2 text-slate-400 hover:text-white hover:bg-slate-800 rounded-lg transition-colors">
-            <X size={20} />
-          </button>
-        </div>
-
-        <div className="p-6 grid grid-cols-2 gap-4">
-          {templates.map((tmpl) => (
-            <div
-              key={tmpl.name}
-              className="bg-slate-800/60 border border-slate-700 hover:border-indigo-500/50 rounded-xl p-5 cursor-pointer group transition-all hover:bg-slate-800"
-              onClick={() => applyTemplate(tmpl.sections)}
-            >
-              <div className="w-12 h-12 bg-indigo-600/20 rounded-xl flex items-center justify-center mb-4 group-hover:bg-indigo-600/30 transition-colors">
-                <LayoutTemplate size={20} className="text-indigo-400" />
-              </div>
-              <h3 className="font-bold text-slate-100 mb-1">{tmpl.name}</h3>
-              <p className="text-xs text-slate-400 leading-relaxed">{tmpl.desc}</p>
-              <div className="mt-3 text-xs text-slate-500">{tmpl.sections.length} sections</div>
-            </div>
-          ))}
-        </div>
-
-        <div className="p-6 border-t border-slate-800 text-center">
-          <p className="text-sm text-slate-500">More templates coming in future updates</p>
-        </div>
-      </div>
-    </div>
-  );
-}
 
 function PublishModal({ onClose }: { onClose: () => void }) {
   return (
