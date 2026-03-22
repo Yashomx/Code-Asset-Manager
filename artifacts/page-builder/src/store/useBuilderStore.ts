@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { nanoid } from 'nanoid';
-import { Page, Section, GlobalTokens, PreviewMode, SectionType } from '../types/builder';
+import { Page, Section, GlobalTokens, PreviewMode, SectionType, SectionProps } from '../types/builder';
 import { SECTION_DEFAULTS } from '../lib/sectionDefaults';
 
 interface BuilderState {
@@ -18,7 +18,7 @@ interface BuilderState {
   
   addSection: (type: SectionType, index?: number) => void;
   duplicateSection: (id: string) => void;
-  updateSection: (id: string, props: Record<string, any>) => void;
+  updateSection: (id: string, props: Partial<SectionProps>) => void;
   removeSection: (id: string) => void;
   moveSection: (fromIndex: number, toIndex: number) => void;
   selectSection: (id: string | null) => void;

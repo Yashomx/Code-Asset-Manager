@@ -1,6 +1,6 @@
-import { SectionType, SectionSchemaField } from '../types/builder';
+import type { SectionType, SectionSchemaField, SectionProps } from '../types/builder';
 
-export const SECTION_DEFAULTS: Record<SectionType, any> = {
+export const SECTION_DEFAULTS: Record<SectionType, SectionProps> = {
   hero: {
     headline: "Turn Your Expertise Into a Thriving Online Business",
     subheadline: "Join 50,000+ entrepreneurs who've used our platform to build 6-figure funnels — no tech skills required.",

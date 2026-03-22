@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useBuilderStore } from '../store/useBuilderStore';
-import { SectionType } from '../types/builder';
+import type { SectionType, Section, Page } from '../types/builder';
 import { Layers, LayoutTemplate, FileText, Plus, GripVertical, Trash2, Eye, Edit2, Check, X } from 'lucide-react';
 import { DndContext, closestCenter } from '@dnd-kit/core';
 import { arrayMove, SortableContext, verticalListSortingStrategy, useSortable } from '@dnd-kit/sortable';
@@ -32,7 +32,7 @@ const BLOCKS: { category: string, items: { type: SectionType, label: string }[] 
   ]},
 ];
 
-function SortableLayerItem({ section, index }: { section: any, index: number }) {
+function SortableLayerItem({ section, index }: { section: Section, index: number }) {
   const { attributes, listeners, setNodeRef, transform, transition } = useSortable({ id: section.id });
   const selectSection = useBuilderStore(s => s.selectSection);
   const selectedSectionId = useBuilderStore(s => s.selectedSectionId);
@@ -63,7 +63,7 @@ function SortableLayerItem({ section, index }: { section: any, index: number }) 
   );
 }
 
-function PageItem({ page, isActive }: { page: any, isActive: boolean }) {
+function PageItem({ page, isActive }: { page: Page, isActive: boolean }) {
   const store = useBuilderStore();
   const [editing, setEditing] = useState(false);
   const [editName, setEditName] = useState(page.name);

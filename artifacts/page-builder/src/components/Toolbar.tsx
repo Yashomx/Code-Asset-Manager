@@ -1,36 +1,37 @@
 import React, { useState } from 'react';
 import { useBuilderStore } from '../store/useBuilderStore';
 import { exportPageAsHtml } from '../lib/exportHtml';
+import type { SectionType } from '../types/builder';
 import { Undo2, Redo2, Monitor, Tablet, Smartphone, Download, Globe, LayoutTemplate, Check, X } from 'lucide-react';
 import { toast } from 'sonner';
 
 function TemplatesModal({ onClose }: { onClose: () => void }) {
   const store = useBuilderStore();
-  const templates = [
+  const templates: { name: string; desc: string; sections: SectionType[] }[] = [
     {
       name: 'Sales Funnel',
       desc: 'Hero + Features + Testimonials + CTA',
-      sections: ['hero', 'features', 'testimonials', 'cta'] as const
+      sections: ['hero', 'features', 'testimonials', 'cta'],
     },
     {
       name: 'Lead Gen Page',
       desc: 'VSL + Countdown + Checkout',
-      sections: ['vsl', 'countdown', 'checkout'] as const
+      sections: ['vsl', 'countdown', 'checkout'],
     },
     {
       name: 'Webinar Funnel',
       desc: 'Hero + Webinar Registration + FAQ',
-      sections: ['hero', 'webinar', 'faq'] as const
+      sections: ['hero', 'webinar', 'faq'],
     },
     {
       name: 'Product Launch',
       desc: 'Hero + Features + Pricing + Testimonials + CTA',
-      sections: ['hero', 'features', 'pricing', 'testimonials', 'cta'] as const
+      sections: ['hero', 'features', 'pricing', 'testimonials', 'cta'],
     },
   ];
 
-  const applyTemplate = (sections: readonly string[]) => {
-    sections.forEach(type => store.addSection(type as any));
+  const applyTemplate = (sections: SectionType[]) => {
+    sections.forEach(type => store.addSection(type));
     onClose();
     toast.success('Template applied!', { description: `${sections.length} sections added to your page.` });
   };

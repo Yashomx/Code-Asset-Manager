@@ -1,9 +1,24 @@
 import React, { useState } from 'react';
+import type {
+  TestimonialsProps,
+  FAQProps,
+  VSLProps,
+  TestimonialCarouselProps,
+  ImageGalleryProps,
+  OrderBumpProps,
+  UpsellProps,
+  ThankYouProps,
+  WebinarProps,
+  TestimonialItem,
+  FAQItem,
+  GalleryImage,
+  NextStep,
+} from '../../types/sectionProps';
 
-const sectionWrapperClass = "w-full overflow-hidden flex flex-col relative";
+const sectionWrapperClass = 'w-full overflow-hidden flex flex-col relative';
 
-export const TestimonialsSection = ({ props }: { props: any }) => {
-  const items = Array.isArray(props.items) ? props.items : [];
+export const TestimonialsSection = ({ props }: { props: TestimonialsProps }) => {
+  const items: TestimonialItem[] = Array.isArray(props.items) ? props.items : [];
   const isMasonry = props.layout === 'masonry';
 
   return (
@@ -11,7 +26,7 @@ export const TestimonialsSection = ({ props }: { props: any }) => {
       <div className="max-w-6xl mx-auto w-full">
         <h2 className="text-3xl md:text-5xl font-bold text-center text-slate-900 mb-16">{props.headline}</h2>
         <div className={`grid gap-8 ${isMasonry ? 'grid-cols-1 md:grid-cols-3' : 'grid-cols-1 md:grid-cols-2'}`}>
-          {items.map((item: any, i: number) => (
+          {items.map((item, i) => (
             <div key={i} className="bg-slate-50 border border-slate-100 p-8 shadow-sm hover:shadow-md transition-shadow" style={{ borderRadius: 'var(--builder-radius)' }}>
               <div className="flex gap-1 mb-4">
                 {Array.from({ length: 5 }).map((_, j) => (
@@ -36,16 +51,16 @@ export const TestimonialsSection = ({ props }: { props: any }) => {
   );
 };
 
-export const FAQSection = ({ props }: { props: any }) => {
+export const FAQSection = ({ props }: { props: FAQProps }) => {
   const [openIndex, setOpenIndex] = useState<number | null>(0);
-  const items = Array.isArray(props.items) ? props.items : [];
+  const items: FAQItem[] = Array.isArray(props.items) ? props.items : [];
 
   return (
     <div className={`${sectionWrapperClass} py-20 px-6 sm:px-12 bg-slate-50`}>
       <div className="max-w-3xl mx-auto w-full">
         <h2 className="text-3xl md:text-4xl font-bold text-center text-slate-900 mb-12">{props.headline}</h2>
         <div className="space-y-3">
-          {items.map((item: any, i: number) => (
+          {items.map((item, i) => (
             <div key={i} className="bg-white border border-slate-200 overflow-hidden shadow-sm" style={{ borderRadius: 'var(--builder-radius)' }}>
               <button
                 className="w-full flex items-center justify-between p-6 text-left hover:bg-slate-50 transition-colors"
@@ -72,9 +87,7 @@ export const FAQSection = ({ props }: { props: any }) => {
   );
 };
 
-export const VSLSection = ({ props }: { props: any }) => {
-  const isYoutube = props.videoUrl?.includes('youtube') || props.videoUrl?.includes('youtu.be');
-
+export const VSLSection = ({ props }: { props: VSLProps }) => {
   return (
     <div className={`${sectionWrapperClass} py-20 px-6 sm:px-12 bg-slate-900`}>
       <div className="max-w-4xl mx-auto w-full text-center">
@@ -110,16 +123,18 @@ export const VSLSection = ({ props }: { props: any }) => {
   );
 };
 
-export const TestimonialCarouselSection = ({ props }: { props: any }) => {
+export const TestimonialCarouselSection = ({ props }: { props: TestimonialCarouselProps }) => {
   const [current, setCurrent] = useState(0);
-  const items = Array.isArray(props.items) ? props.items : [];
+  const items: TestimonialItem[] = Array.isArray(props.items) ? props.items : [];
 
   const prev = () => setCurrent((c) => (c - 1 + items.length) % items.length);
   const next = () => setCurrent((c) => (c + 1) % items.length);
 
-  if (items.length === 0) return (
-    <div className={`${sectionWrapperClass} py-16 bg-white text-center text-slate-400`}>No testimonials added.</div>
-  );
+  if (items.length === 0) {
+    return (
+      <div className={`${sectionWrapperClass} py-16 bg-white text-center text-slate-400`}>No testimonials added.</div>
+    );
+  }
 
   const item = items[current];
 
@@ -155,7 +170,7 @@ export const TestimonialCarouselSection = ({ props }: { props: any }) => {
             <svg className="w-4 h-4 text-slate-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7"/></svg>
           </button>
           <div className="flex gap-2">
-            {items.map((_: any, i: number) => (
+            {items.map((_, i) => (
               <button key={i} onClick={() => setCurrent(i)} className={`w-2.5 h-2.5 rounded-full transition-colors ${i === current ? 'bg-indigo-600' : 'bg-slate-300'}`} />
             ))}
           </div>
@@ -168,8 +183,8 @@ export const TestimonialCarouselSection = ({ props }: { props: any }) => {
   );
 };
 
-export const ImageGallerySection = ({ props }: { props: any }) => {
-  const images = Array.isArray(props.images) ? props.images : [];
+export const ImageGallerySection = ({ props }: { props: ImageGalleryProps }) => {
+  const images: GalleryImage[] = Array.isArray(props.images) ? props.images : [];
   const cols = Number(props.columns) || 3;
 
   const gridCols: Record<number, string> = {
@@ -184,8 +199,8 @@ export const ImageGallerySection = ({ props }: { props: any }) => {
         {props.headline && (
           <h2 className="text-3xl md:text-4xl font-bold text-center text-slate-900 mb-12">{props.headline}</h2>
         )}
-        <div className={`grid gap-4 ${gridCols[cols] || 'grid-cols-3'}`}>
-          {images.map((img: any, i: number) => (
+        <div className={`grid gap-4 ${gridCols[cols] ?? 'grid-cols-3'}`}>
+          {images.map((img, i) => (
             <div key={i} className="aspect-square overflow-hidden bg-slate-100 shadow-sm hover:shadow-md transition-shadow" style={{ borderRadius: 'var(--builder-radius)' }}>
               {img.url ? (
                 <img src={img.url} alt={img.alt || ''} className="w-full h-full object-cover hover:scale-105 transition-transform duration-300" />
@@ -203,7 +218,7 @@ export const ImageGallerySection = ({ props }: { props: any }) => {
   );
 };
 
-export const OrderBumpSection = ({ props }: { props: any }) => {
+export const OrderBumpSection = ({ props }: { props: OrderBumpProps }) => {
   const [checked, setChecked] = useState(false);
 
   return (
@@ -236,7 +251,7 @@ export const OrderBumpSection = ({ props }: { props: any }) => {
   );
 };
 
-export const UpsellSection = ({ props }: { props: any }) => {
+export const UpsellSection = ({ props }: { props: UpsellProps }) => {
   return (
     <div className={`${sectionWrapperClass} py-24 px-6 sm:px-12 bg-slate-900`}>
       <div className="max-w-3xl mx-auto w-full text-center">
@@ -263,8 +278,8 @@ export const UpsellSection = ({ props }: { props: any }) => {
   );
 };
 
-export const ThankYouSection = ({ props }: { props: any }) => {
-  const nextSteps = Array.isArray(props.nextSteps) ? props.nextSteps : [];
+export const ThankYouSection = ({ props }: { props: ThankYouProps }) => {
+  const nextSteps: NextStep[] = Array.isArray(props.nextSteps) ? props.nextSteps : [];
 
   return (
     <div className={`${sectionWrapperClass} py-24 px-6 sm:px-12 bg-white`}>
@@ -281,7 +296,7 @@ export const ThankYouSection = ({ props }: { props: any }) => {
         {nextSteps.length > 0 && (
           <div className="text-left space-y-4 mb-12">
             <h3 className="text-xl font-bold text-slate-900 text-center mb-8">What happens next?</h3>
-            {nextSteps.map((step: any, i: number) => (
+            {nextSteps.map((step, i) => (
               <div key={i} className="flex items-start gap-5 p-5 bg-slate-50 border border-slate-100" style={{ borderRadius: 'var(--builder-radius)' }}>
                 <div className="w-10 h-10 rounded-full bg-indigo-600 text-white font-bold flex items-center justify-center text-lg shrink-0">
                   {step.step}
@@ -312,8 +327,8 @@ export const ThankYouSection = ({ props }: { props: any }) => {
   );
 };
 
-export const WebinarSection = ({ props }: { props: any }) => {
-  const bullets = Array.isArray(props.bullets) ? props.bullets : [];
+export const WebinarSection = ({ props }: { props: WebinarProps }) => {
+  const bullets: string[] = Array.isArray(props.bullets) ? props.bullets : [];
 
   return (
     <div className={`${sectionWrapperClass} py-20 px-6 sm:px-12 bg-slate-900`}>
@@ -340,7 +355,7 @@ export const WebinarSection = ({ props }: { props: any }) => {
             </div>
 
             <ul className="space-y-3 mb-8">
-              {bullets.map((b: string, i: number) => (
+              {bullets.map((b, i) => (
                 <li key={i} className="flex items-center gap-3 text-slate-300">
                   <div className="w-5 h-5 rounded-full bg-indigo-600 flex items-center justify-center shrink-0">
                     <svg className="w-3 h-3 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" /></svg>

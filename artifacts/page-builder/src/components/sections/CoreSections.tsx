@@ -1,9 +1,9 @@
-import React, { useState, useEffect } from 'react';
+import React from 'react';
+import type { HeroProps, FeaturesProps, PricingProps, FeatureItem, PricingPlan } from '../../types/sectionProps';
 
-// Common wrapper styles to apply to all sections for consistent preview rendering
-const sectionWrapperClass = "w-full overflow-hidden flex flex-col relative";
+const sectionWrapperClass = 'w-full overflow-hidden flex flex-col relative';
 
-export const HeroSection = ({ props }: { props: any }) => {
+export const HeroSection = ({ props }: { props: HeroProps }) => {
   const isSplit = props.layout === 'split';
   const isVideo = props.layout === 'video';
   const hasBgImage = props.backgroundType === 'image' && props.bgImage;
@@ -70,27 +70,27 @@ export const HeroSection = ({ props }: { props: any }) => {
   );
 };
 
-export const FeaturesSection = ({ props }: { props: any }) => {
+export const FeaturesSection = ({ props }: { props: FeaturesProps }) => {
   const isList = props.layout === 'list';
-  const items = Array.isArray(props.items) ? props.items : [];
+  const items: FeatureItem[] = Array.isArray(props.items) ? props.items : [];
 
   return (
-    <div className={`${sectionWrapperClass} py-20 px-6 sm:px-12 bg-slate-50 dark:bg-slate-900`}>
+    <div className={`${sectionWrapperClass} py-20 px-6 sm:px-12 bg-slate-50`}>
       <div className="max-w-6xl mx-auto w-full">
         <div className="text-center mb-16">
-          <h2 className="text-3xl md:text-5xl font-bold text-slate-900 dark:text-white mb-4">{props.headline}</h2>
-          <p className="text-lg text-slate-600 dark:text-slate-400">{props.subheadline}</p>
+          <h2 className="text-3xl md:text-5xl font-bold text-slate-900 mb-4">{props.headline}</h2>
+          <p className="text-lg text-slate-600">{props.subheadline}</p>
         </div>
 
         <div className={isList ? 'flex flex-col gap-8 max-w-3xl mx-auto' : 'grid grid-cols-1 md:grid-cols-3 gap-8'}>
-          {items.map((item: any, i: number) => (
-            <div key={i} className={`bg-white dark:bg-slate-800 p-8 shadow-sm border border-slate-100 dark:border-slate-700 flex ${isList ? 'flex-row items-center gap-6' : 'flex-col items-center text-center'} hover:shadow-md transition-shadow`} style={{ borderRadius: 'var(--builder-radius)' }}>
-              <div className="w-12 h-12 shrink-0 rounded-full bg-indigo-100 dark:bg-indigo-900/50 text-indigo-600 dark:text-indigo-400 flex items-center justify-center mb-4">
+          {items.map((item, i) => (
+            <div key={i} className={`bg-white p-8 shadow-sm border border-slate-100 flex ${isList ? 'flex-row items-center gap-6' : 'flex-col items-center text-center'} hover:shadow-md transition-shadow`} style={{ borderRadius: 'var(--builder-radius)' }}>
+              <div className="w-12 h-12 shrink-0 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center mb-4">
                 <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" /></svg>
               </div>
               <div>
-                <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-2">{item.title}</h3>
-                <p className="text-slate-600 dark:text-slate-400">{item.description}</p>
+                <h3 className="text-xl font-bold text-slate-900 mb-2">{item.title}</h3>
+                <p className="text-slate-600">{item.description}</p>
               </div>
             </div>
           ))}
@@ -100,29 +100,33 @@ export const FeaturesSection = ({ props }: { props: any }) => {
   );
 };
 
-export const PricingSection = ({ props }: { props: any }) => {
-  const plans = Array.isArray(props.plans) ? props.plans : [];
-  
+export const PricingSection = ({ props }: { props: PricingProps }) => {
+  const plans: PricingPlan[] = Array.isArray(props.plans) ? props.plans : [];
+
   return (
-    <div className={`${sectionWrapperClass} py-24 px-6 sm:px-12 bg-white dark:bg-slate-950`}>
+    <div className={`${sectionWrapperClass} py-24 px-6 sm:px-12 bg-white`}>
       <div className="max-w-6xl mx-auto w-full">
-        <h2 className="text-3xl md:text-5xl font-bold text-center text-slate-900 dark:text-white mb-16">{props.headline}</h2>
-        
+        <h2 className="text-3xl md:text-5xl font-bold text-center text-slate-900 mb-16">{props.headline}</h2>
+
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-5xl mx-auto items-end">
-          {plans.map((plan: any, i: number) => (
-            <div key={i} className={`relative bg-slate-50 dark:bg-slate-900 p-8 border ${plan.popular ? 'border-indigo-500 shadow-xl md:-translate-y-4' : 'border-slate-200 dark:border-slate-800 shadow-sm'}`} style={{ borderRadius: 'var(--builder-radius)' }}>
-              {plan.popular && <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-indigo-500 text-white px-4 py-1 rounded-full text-sm font-bold tracking-wide">MOST POPULAR</div>}
-              <h3 className="text-2xl font-bold text-slate-900 dark:text-white">{plan.name}</h3>
+          {plans.map((plan, i) => (
+            <div key={i} className={`relative bg-slate-50 p-8 border ${plan.popular ? 'border-indigo-500 shadow-xl md:-translate-y-4' : 'border-slate-200 shadow-sm'}`} style={{ borderRadius: 'var(--builder-radius)' }}>
+              {plan.popular && (
+                <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-indigo-500 text-white px-4 py-1 rounded-full text-sm font-bold tracking-wide">
+                  MOST POPULAR
+                </div>
+              )}
+              <h3 className="text-2xl font-bold text-slate-900">{plan.name}</h3>
               <div className="my-6 flex items-baseline">
-                <span className="text-5xl font-extrabold text-slate-900 dark:text-white">{plan.price}</span>
-                <span className="text-slate-500 dark:text-slate-400 ml-2">{plan.period}</span>
+                <span className="text-5xl font-extrabold text-slate-900">{plan.price}</span>
+                <span className="text-slate-500 ml-2">{plan.period}</span>
               </div>
-              <button className={`w-full py-3 font-bold mb-8 transition-all ${plan.popular ? 'bg-indigo-600 text-white hover:bg-indigo-700' : 'bg-slate-200 dark:bg-slate-800 text-slate-900 dark:text-white hover:bg-slate-300 dark:hover:bg-slate-700'}`} style={{ borderRadius: 'var(--builder-radius)' }}>
+              <button className={`w-full py-3 font-bold mb-8 transition-all ${plan.popular ? 'bg-indigo-600 text-white hover:bg-indigo-700' : 'bg-slate-200 text-slate-900 hover:bg-slate-300'}`} style={{ borderRadius: 'var(--builder-radius)' }}>
                 {plan.ctaText}
               </button>
               <ul className="space-y-4">
-                {(plan.features || []).map((f: string, j: number) => (
-                  <li key={j} className="flex items-center text-slate-600 dark:text-slate-300">
+                {(plan.features || []).map((f, j) => (
+                  <li key={j} className="flex items-center text-slate-600">
                     <svg className="w-5 h-5 text-indigo-500 mr-3 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" /></svg>
                     {f}
                   </li>
