@@ -228,35 +228,41 @@ function SavedBlocksSection() {
     setSavedBlocks(getSavedBlocks());
   };
 
-  if (savedBlocks.length === 0) return null;
-
   return (
     <div>
       <div className="flex items-center gap-2 mb-3">
         <Bookmark size={12} className="text-indigo-400" />
         <h4 className="text-xs font-bold text-slate-500 uppercase tracking-wider">My Saved</h4>
-        <span className="text-[9px] bg-indigo-600/20 text-indigo-300 px-1.5 py-0.5 rounded-full font-bold ml-auto">{savedBlocks.length}</span>
+        {savedBlocks.length > 0 && (
+          <span className="text-[9px] bg-indigo-600/20 text-indigo-300 px-1.5 py-0.5 rounded-full font-bold ml-auto">{savedBlocks.length}</span>
+        )}
       </div>
-      <div className="grid grid-cols-2 gap-2">
-        {savedBlocks.map(block => (
-          <div
-            key={block.id}
-            className="group relative p-2.5 bg-slate-800/50 hover:bg-slate-800 border border-slate-700/50 hover:border-indigo-500/30 rounded-xl flex flex-col items-center justify-center text-center gap-1.5 transition-all cursor-pointer"
-            onClick={() => addSavedBlock(block)}
-          >
-            <div className="w-7 h-7 rounded bg-indigo-600/20 flex items-center justify-center text-indigo-400">
-              <Bookmark size={12} />
-            </div>
-            <span className="text-[9px] leading-tight text-slate-300 font-medium line-clamp-2">{block.name}</span>
-            <button
-              onClick={(e) => handleDelete(block.id, e)}
-              className="absolute top-1 right-1 p-0.5 text-slate-600 hover:text-red-400 opacity-0 group-hover:opacity-100 transition-opacity"
+      {savedBlocks.length === 0 ? (
+        <div className="text-center py-4 text-slate-600 text-[10px]">
+          Right-click a section to save it here
+        </div>
+      ) : (
+        <div className="grid grid-cols-2 gap-2">
+          {savedBlocks.map(block => (
+            <div
+              key={block.id}
+              className="group relative p-2.5 bg-slate-800/50 hover:bg-slate-800 border border-slate-700/50 hover:border-indigo-500/30 rounded-xl flex flex-col items-center justify-center text-center gap-1.5 transition-all cursor-pointer"
+              onClick={() => addSavedBlock(block)}
             >
-              <X size={10} />
-            </button>
-          </div>
-        ))}
-      </div>
+              <div className="w-7 h-7 rounded bg-indigo-600/20 flex items-center justify-center text-indigo-400">
+                <Bookmark size={12} />
+              </div>
+              <span className="text-[9px] leading-tight text-slate-300 font-medium line-clamp-2">{block.name}</span>
+              <button
+                onClick={(e) => handleDelete(block.id, e)}
+                className="absolute top-1 right-1 p-0.5 text-slate-600 hover:text-red-400 opacity-0 group-hover:opacity-100 transition-opacity"
+              >
+                <X size={10} />
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
