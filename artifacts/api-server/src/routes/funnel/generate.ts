@@ -1,7 +1,18 @@
 import { Router } from "express";
-import { anthropic } from "@workspace/integrations-anthropic-ai";
 
 const router = Router();
+
+function getAnthropicClient() {
+  if (!process.env.AI_INTEGRATIONS_ANTHROPIC_BASE_URL || !process.env.AI_INTEGRATIONS_ANTHROPIC_API_KEY) {
+    return null;
+  }
+  try {
+    const { anthropic } = require("@workspace/integrations-anthropic-ai") as typeof import("@workspace/integrations-anthropic-ai");
+    return anthropic;
+  } catch {
+    return null;
+  }
+}
 
 const STEP_PROMPTS: Record<string, string> = {
   optin: "opt-in / lead generation page",
@@ -22,6 +33,12 @@ router.post("/generate", async (req, res) => {
 
   if (!offer || !steps || !Array.isArray(steps) || steps.length === 0) {
     res.status(400).json({ error: "offer and steps are required" });
+    return;
+  }
+
+  const anthropic = getAnthropicClient();
+  if (!anthropic) {
+    res.status(501).json({ error: "AI generation is not available. Anthropic integration is not configured." });
     return;
   }
 

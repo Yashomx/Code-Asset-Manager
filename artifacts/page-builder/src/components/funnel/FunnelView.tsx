@@ -132,6 +132,27 @@ function StepCard({
           style={{ background: color }}
         />
 
+        <div
+          className="relative h-28 flex items-center justify-center overflow-hidden"
+          style={{ background: color + '0a' }}
+        >
+          <div className="flex flex-col items-center gap-1.5 opacity-40">
+            <div className="w-24 h-2 rounded-full bg-current" style={{ color }} />
+            <div className="w-16 h-1.5 rounded-full bg-slate-600" />
+            <div className="w-20 h-1.5 rounded-full bg-slate-600" />
+            <div className="w-12 h-1.5 rounded-full bg-slate-600" />
+            <div className="mt-1 w-14 h-4 rounded-md" style={{ background: color + '55' }} />
+          </div>
+          <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+            <div
+              className="text-[10px] font-bold uppercase tracking-wider px-2 py-1 rounded-lg backdrop-blur-sm"
+              style={{ background: color + '33', color }}
+            >
+              Click to Edit
+            </div>
+          </div>
+        </div>
+
         <div className="p-4">
           <div className="flex items-start justify-between mb-3">
             <div
@@ -287,8 +308,17 @@ function AIGenerateModal({ funnelId, onClose }: AIGenerateModalProps) {
         body: JSON.stringify({ offer: offer.trim(), steps }),
       });
 
-      if (!response.ok || !response.body) {
-        throw new Error('Failed to start generation');
+      if (!response.ok) {
+        let errMsg = 'Failed to start generation';
+        try {
+          const body = await response.json() as { error?: string };
+          if (body.error) errMsg = body.error;
+        } catch { /* ignore parse errors */ }
+        throw new Error(errMsg);
+      }
+
+      if (!response.body) {
+        throw new Error('No response body from server');
       }
 
       const reader = response.body.getReader();
@@ -306,42 +336,45 @@ function AIGenerateModal({ funnelId, onClose }: AIGenerateModalProps) {
 
         for (const line of lines) {
           if (!line.startsWith('data: ')) continue;
+          let event: Record<string, unknown>;
           try {
-            const event = JSON.parse(line.slice(6));
-            if (event.type === 'step_start') {
-              setGenState(prev => ({
-                ...prev,
-                currentStep: event.index + 1,
-              }));
-            } else if (event.type === 'step_complete') {
-              const stepType = event.stepType as FunnelStepType;
-              const sectionTypes = FUNNEL_STEP_TEMPLATES[stepType] || [];
-              const copy = event.copy as Record<string, string>;
-
-              const sections: Section[] = sectionTypes.map(sType => {
-                const defaults = JSON.parse(JSON.stringify(SECTION_DEFAULTS[sType]));
-                if (sType === 'hero' || sType === 'cta') {
-                  if (copy.headline) defaults.headline = copy.headline;
-                  if (copy.subheadline) defaults.subheadline = copy.subheadline;
-                  if (copy.ctaText) defaults.ctaText = copy.ctaText;
-                }
-                return { id: nanoid(), type: sType, props: defaults };
-              });
-
-              collectedSteps.push({ type: stepType, name: event.name, sections });
-
-              setGenState(prev => ({
-                ...prev,
-                completedSteps: [...prev.completedSteps, event.name],
-              }));
-            } else if (event.type === 'done') {
-              store.addFunnelStepPages(funnelId, collectedSteps);
-              setGenState(prev => ({ ...prev, status: 'done' }));
-              toast.success('Funnel generated!', { description: `${collectedSteps.length} pages created with AI copy.` });
-            } else if (event.type === 'error') {
-              throw new Error(event.message);
-            }
+            event = JSON.parse(line.slice(6)) as Record<string, unknown>;
           } catch {
+            continue;
+          }
+
+          if (event.type === 'step_start') {
+            setGenState(prev => ({
+              ...prev,
+              currentStep: (event.index as number) + 1,
+            }));
+          } else if (event.type === 'step_complete') {
+            const stepType = event.stepType as FunnelStepType;
+            const sectionTypes = FUNNEL_STEP_TEMPLATES[stepType] || [];
+            const copy = event.copy as Record<string, string>;
+
+            const sections: Section[] = sectionTypes.map(sType => {
+              const defaults = JSON.parse(JSON.stringify(SECTION_DEFAULTS[sType]));
+              if (sType === 'hero' || sType === 'cta') {
+                if (copy.headline) defaults.headline = copy.headline;
+                if (copy.subheadline) defaults.subheadline = copy.subheadline;
+                if (copy.ctaText) defaults.ctaText = copy.ctaText;
+              }
+              return { id: nanoid(), type: sType, props: defaults };
+            });
+
+            collectedSteps.push({ type: stepType, name: event.name as string, sections });
+
+            setGenState(prev => ({
+              ...prev,
+              completedSteps: [...prev.completedSteps, event.name as string],
+            }));
+          } else if (event.type === 'done') {
+            store.addFunnelStepPages(funnelId, collectedSteps);
+            setGenState(prev => ({ ...prev, status: 'done' }));
+            toast.success('Funnel generated!', { description: `${collectedSteps.length} pages created with AI copy.` });
+          } else if (event.type === 'error') {
+            throw new Error((event.message as string) || 'Generation failed');
           }
         }
       }
