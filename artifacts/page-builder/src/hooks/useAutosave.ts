@@ -15,12 +15,17 @@ export function useAutosave() {
     if (saved) {
       try {
         const parsed = JSON.parse(saved);
-        if (parsed && parsed.pages && parsed.pages.length > 0) {
+        if (parsed && Array.isArray(parsed.pages) && parsed.pages.length > 0) {
           toast('Unsaved work found', {
             description: 'Would you like to restore your previous session?',
             action: {
               label: 'Restore',
-              onClick: () => store.loadState(parsed)
+              onClick: () => {
+                const activeId = parsed.activePageId && parsed.pages.find((p: { id: string }) => p.id === parsed.activePageId)
+                  ? parsed.activePageId
+                  : parsed.pages[0].id;
+                store.loadState({ ...parsed, activePageId: activeId });
+              }
             },
             cancel: {
               label: 'Discard',
@@ -41,36 +46,34 @@ export function useAutosave() {
     }
     dirtyRef.current = true;
     store.setIsSaving(true);
-  }, [store.pages, store.globalTokens, store.pageTitle]);
+  }, [store.pages, store.globalTokens, store.pageTitle, store.activePageId]);
 
   useEffect(() => {
     const interval = setInterval(() => {
       if (!dirtyRef.current) return;
-
-      const stateToSave = {
-        pages: store.pages,
-        globalTokens: store.globalTokens,
-        pageTitle: store.pageTitle
-      };
-      localStorage.setItem(AUTOSAVE_KEY, JSON.stringify(stateToSave));
-      dirtyRef.current = false;
-      store.setIsSaving(false);
+      persist();
     }, AUTOSAVE_INTERVAL_MS);
 
     return () => clearInterval(interval);
-  }, [store.pages, store.globalTokens, store.pageTitle]);
+  }, [store.pages, store.globalTokens, store.pageTitle, store.activePageId]);
 
   useEffect(() => {
     const handleBeforeUnload = () => {
-      if (!dirtyRef.current) return;
-      const stateToSave = {
-        pages: store.pages,
-        globalTokens: store.globalTokens,
-        pageTitle: store.pageTitle
-      };
-      localStorage.setItem(AUTOSAVE_KEY, JSON.stringify(stateToSave));
+      if (dirtyRef.current) persist();
     };
     window.addEventListener('beforeunload', handleBeforeUnload);
     return () => window.removeEventListener('beforeunload', handleBeforeUnload);
-  }, [store.pages, store.globalTokens, store.pageTitle]);
+  }, [store.pages, store.globalTokens, store.pageTitle, store.activePageId]);
+
+  function persist() {
+    const stateToSave = {
+      pages: store.pages,
+      activePageId: store.activePageId,
+      globalTokens: store.globalTokens,
+      pageTitle: store.pageTitle
+    };
+    localStorage.setItem(AUTOSAVE_KEY, JSON.stringify(stateToSave));
+    dirtyRef.current = false;
+    store.setIsSaving(false);
+  }
 }

@@ -187,11 +187,11 @@ export function LeftPanel() {
             ) : (
               <DndContext collisionDetection={closestCenter} onDragEnd={(e) => {
                 const { active, over } = e;
-                if (active.id !== over?.id) {
-                  const oldIdx = sections.findIndex(s => s.id === active.id);
-                  const newIdx = sections.findIndex(s => s.id === over?.id);
-                  store.moveSection(oldIdx, newIdx);
-                }
+                if (!over || active.id === over.id) return;
+                const oldIdx = sections.findIndex(s => s.id === active.id);
+                const newIdx = sections.findIndex(s => s.id === over.id);
+                if (oldIdx === -1 || newIdx === -1) return;
+                store.moveSection(oldIdx, newIdx);
               }}>
                 <SortableContext items={sections.map(s => s.id)} strategy={verticalListSortingStrategy}>
                   {sections.map((s, i) => <SortableLayerItem key={s.id} section={s} index={i} />)}
