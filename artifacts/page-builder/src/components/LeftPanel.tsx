@@ -38,9 +38,225 @@ const BLOCKS: { category: string, items: { type: SectionType, label: string }[] 
   ]},
 ];
 
+function VariantMiniWireframe({ type, variantId }: { type: SectionType; variantId: string }) {
+  const key = `${type}__${variantId}`;
+  const wireframes: Record<string, React.ReactNode> = {
+    hero__centered: (
+      <div className="w-full h-10 bg-slate-700 flex flex-col items-center justify-center gap-0.5 px-1">
+        <div className="w-10 h-1 bg-slate-400 rounded" />
+        <div className="w-7 h-0.5 bg-slate-600 rounded" />
+        <div className="w-5 h-1.5 bg-indigo-500 rounded mt-0.5" />
+      </div>
+    ),
+    hero__split: (
+      <div className="w-full h-10 bg-slate-700 flex">
+        <div className="flex-1 flex flex-col justify-center gap-0.5 px-1">
+          <div className="w-full h-1 bg-slate-400 rounded" />
+          <div className="w-4/5 h-0.5 bg-slate-600 rounded" />
+          <div className="w-3 h-1.5 bg-indigo-500 rounded mt-0.5" />
+        </div>
+        <div className="w-2/5 bg-slate-600 flex items-center justify-center">
+          <div className="w-3 h-3 bg-slate-500 rounded" />
+        </div>
+      </div>
+    ),
+    hero__video: (
+      <div className="w-full h-10 bg-slate-700 flex flex-col items-center justify-center gap-0.5">
+        <div className="w-4 h-4 border border-slate-400 rounded-full flex items-center justify-center">
+          <div className="w-0 h-0 border-t-[3px] border-t-transparent border-b-[3px] border-b-transparent border-l-[5px] border-l-slate-300 ml-0.5" />
+        </div>
+        <div className="w-8 h-0.5 bg-slate-500 rounded" />
+      </div>
+    ),
+    'hero__image-bg': (
+      <div className="w-full h-10 bg-slate-600 flex flex-col items-center justify-center gap-0.5 relative overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-to-b from-slate-500/30 to-slate-900/60" />
+        <div className="relative w-8 h-1 bg-white/70 rounded" />
+        <div className="relative w-4 h-1.5 bg-indigo-400 rounded mt-0.5" />
+      </div>
+    ),
+    features__grid: (
+      <div className="w-full h-10 flex gap-0.5 p-0.5">
+        {[0,1,2].map(i => (
+          <div key={i} className="flex-1 bg-slate-700 rounded flex flex-col items-center justify-center gap-0.5">
+            <div className="w-2 h-2 bg-indigo-500/70 rounded" />
+            <div className="w-3 h-0.5 bg-slate-500 rounded" />
+          </div>
+        ))}
+      </div>
+    ),
+    features__list: (
+      <div className="w-full h-10 flex flex-col justify-center gap-0.5 px-1">
+        {[0,1,2].map(i => (
+          <div key={i} className="flex items-center gap-1">
+            <div className="w-2 h-2 bg-indigo-500/50 rounded shrink-0" />
+            <div className="flex-1 h-0.5 bg-slate-600 rounded" />
+          </div>
+        ))}
+      </div>
+    ),
+    features__alternating: (
+      <div className="w-full h-10 flex flex-col justify-center gap-0.5 px-0.5">
+        <div className="flex gap-0.5">
+          <div className="w-3 h-3 bg-slate-600 rounded" />
+          <div className="flex-1 flex flex-col justify-center gap-0.5">
+            <div className="w-full h-0.5 bg-slate-600 rounded" />
+          </div>
+        </div>
+        <div className="flex gap-0.5">
+          <div className="flex-1 flex flex-col justify-center gap-0.5">
+            <div className="w-full h-0.5 bg-slate-600 rounded" />
+          </div>
+          <div className="w-3 h-3 bg-slate-600 rounded" />
+        </div>
+      </div>
+    ),
+    testimonials__grid: (
+      <div className="w-full h-10 flex gap-0.5 p-0.5">
+        {[0,1].map(i => (
+          <div key={i} className="flex-1 bg-slate-700 rounded p-0.5 flex flex-col justify-between">
+            <div className="w-full h-0.5 bg-slate-600 rounded" />
+            <div className="flex items-center gap-0.5">
+              <div className="w-2 h-2 bg-slate-500 rounded-full" />
+              <div className="w-4 h-0.5 bg-slate-600 rounded" />
+            </div>
+          </div>
+        ))}
+      </div>
+    ),
+    testimonials__masonry: (
+      <div className="w-full h-10 flex gap-0.5 p-0.5">
+        <div className="w-2/5 flex flex-col gap-0.5">
+          <div className="flex-1 bg-slate-700 rounded" />
+          <div className="bg-slate-600 rounded h-2" />
+        </div>
+        <div className="w-3/5 flex flex-col gap-0.5">
+          <div className="bg-slate-600 rounded h-2" />
+          <div className="flex-1 bg-slate-700 rounded" />
+        </div>
+      </div>
+    ),
+    testimonials__wall: (
+      <div className="w-full h-10 bg-slate-700 flex items-center justify-center">
+        <div className="w-3/4 bg-slate-600 rounded flex flex-col items-center justify-center py-0.5 gap-0.5">
+          <div className="w-8 h-0.5 bg-slate-400 rounded" />
+          <div className="w-4 h-0.5 bg-slate-500 rounded" />
+        </div>
+      </div>
+    ),
+    cta__brand: (
+      <div className="w-full h-10 bg-indigo-700/50 flex flex-col items-center justify-center gap-0.5">
+        <div className="w-8 h-0.5 bg-indigo-300/70 rounded" />
+        <div className="w-5 h-1.5 bg-white/40 rounded" />
+      </div>
+    ),
+    cta__dark: (
+      <div className="w-full h-10 bg-slate-900 flex flex-col items-center justify-center gap-0.5 border border-slate-600">
+        <div className="w-8 h-0.5 bg-slate-300/70 rounded" />
+        <div className="w-5 h-1.5 bg-indigo-500/60 rounded" />
+      </div>
+    ),
+    cta__light: (
+      <div className="w-full h-10 bg-slate-200 flex flex-col items-center justify-center gap-0.5">
+        <div className="w-8 h-0.5 bg-slate-500/70 rounded" />
+        <div className="w-5 h-1.5 bg-indigo-600/60 rounded" />
+      </div>
+    ),
+    cta__gradient: (
+      <div className="w-full h-10 bg-gradient-to-r from-indigo-700/60 to-purple-700/60 flex flex-col items-center justify-center gap-0.5">
+        <div className="w-8 h-0.5 bg-white/60 rounded" />
+        <div className="w-5 h-1.5 bg-white/30 rounded" />
+      </div>
+    ),
+    pricing__cards: (
+      <div className="w-full h-10 flex gap-0.5 p-0.5">
+        <div className="flex-1 bg-slate-700 rounded" />
+        <div className="flex-1 bg-indigo-700/60 rounded border border-indigo-400/40" />
+        <div className="flex-1 bg-slate-700 rounded" />
+      </div>
+    ),
+    pricing__compact: (
+      <div className="w-full h-10 flex flex-col justify-center gap-0.5 px-1">
+        {[0,1,2].map(i => (
+          <div key={i} className="flex items-center justify-between py-0.5 border-b border-slate-600">
+            <div className="w-8 h-0.5 bg-slate-500 rounded" />
+            <div className="w-4 h-0.5 bg-indigo-400/60 rounded" />
+          </div>
+        ))}
+      </div>
+    ),
+    pricing__centered: (
+      <div className="w-full h-10 flex items-center justify-center">
+        <div className="w-3/4 h-8 bg-indigo-700/30 border border-indigo-500/30 rounded flex flex-col items-center justify-center gap-0.5">
+          <div className="w-5 h-0.5 bg-indigo-300/60 rounded" />
+          <div className="w-3 h-1.5 bg-indigo-500 rounded" />
+        </div>
+      </div>
+    ),
+    faq__accordion: (
+      <div className="w-full h-10 flex flex-col justify-center gap-0.5 px-1">
+        {[0,1,2].map(i => (
+          <div key={i} className="flex items-center justify-between">
+            <div className="w-8 h-0.5 bg-slate-500 rounded" />
+            <div className="w-1.5 h-1.5 border border-slate-500 rounded-sm" />
+          </div>
+        ))}
+      </div>
+    ),
+    faq__simple: (
+      <div className="w-full h-10 flex flex-col justify-center gap-0.5 px-1">
+        {[0,1].map(i => (
+          <div key={i} className="flex flex-col gap-0.5">
+            <div className="w-8 h-0.5 bg-slate-400 rounded" />
+            <div className="w-10 h-0.5 bg-slate-600 rounded" />
+          </div>
+        ))}
+      </div>
+    ),
+    'faq__two-col': (
+      <div className="w-full h-10 flex gap-1 p-0.5">
+        <div className="flex-1 flex flex-col justify-center gap-0.5">
+          {[0,1].map(i => <div key={i} className="w-full h-0.5 bg-slate-600 rounded" />)}
+        </div>
+        <div className="flex-1 flex flex-col justify-center gap-0.5">
+          {[0,1].map(i => <div key={i} className="w-full h-0.5 bg-slate-600 rounded" />)}
+        </div>
+      </div>
+    ),
+    countdown__dark: (
+      <div className="w-full h-10 bg-slate-800 flex items-center justify-center gap-0.5">
+        {[0,1,2,3].map(i => (
+          <div key={i} className="w-3.5 h-4 bg-slate-700 rounded text-[4px] text-slate-300 flex items-center justify-center font-mono">00</div>
+        ))}
+      </div>
+    ),
+    countdown__brand: (
+      <div className="w-full h-10 bg-indigo-800/60 flex items-center justify-center gap-0.5">
+        {[0,1,2,3].map(i => (
+          <div key={i} className="w-3.5 h-4 bg-indigo-700/60 rounded text-[4px] text-indigo-200 flex items-center justify-center font-mono">00</div>
+        ))}
+      </div>
+    ),
+    countdown__red: (
+      <div className="w-full h-10 bg-red-900/40 flex items-center justify-center gap-0.5">
+        {[0,1,2,3].map(i => (
+          <div key={i} className="w-3.5 h-4 bg-red-800/60 rounded text-[4px] text-red-200 flex items-center justify-center font-mono">00</div>
+        ))}
+      </div>
+    ),
+  };
+
+  return (
+    <div className="w-full overflow-hidden rounded">
+      {wireframes[key] ?? <div className="w-full h-10 bg-slate-700 rounded" />}
+    </div>
+  );
+}
+
 function BlockCard({ type, label }: { type: SectionType; label: string }) {
   const store = useBuilderStore();
   const [hovered, setHovered] = useState(false);
+  const [activeVariant, setActiveVariant] = useState<string | null>(null);
   const variants = SECTION_VARIANTS[type] ?? null;
 
   const addWithVariant = (e: React.MouseEvent, variantProps?: Record<string, unknown>) => {
@@ -69,12 +285,12 @@ function BlockCard({ type, label }: { type: SectionType; label: string }) {
     <div
       className="relative"
       onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
+      onMouseLeave={() => { setHovered(false); setActiveVariant(null); }}
     >
       <button
         onClick={(e) => addWithVariant(e)}
         className={`w-full p-3 bg-slate-800/50 hover:bg-slate-800 border border-slate-700/50 hover:border-indigo-500/30 rounded-xl flex flex-col items-center justify-center text-center gap-2 transition-all ${
-          hovered && variants ? 'hover:scale-[1.01] rounded-b-none border-b-0' : 'hover:scale-[1.02]'
+          hovered && variants ? 'rounded-b-none border-b-0' : 'hover:scale-[1.02]'
         }`}
       >
         <div className="w-8 h-8 rounded bg-slate-700 flex items-center justify-center text-slate-400">
@@ -83,17 +299,28 @@ function BlockCard({ type, label }: { type: SectionType; label: string }) {
         <span className="text-[10px] leading-tight text-slate-300 font-medium">{label}</span>
       </button>
 
-      {/* Variant pills on hover */}
+      {/* Visual variant thumbnails on hover */}
       {hovered && variants && variants.length > 0 && (
-        <div className="bg-slate-800 border border-slate-700/50 border-t border-t-slate-700 rounded-b-xl p-1.5 grid grid-cols-2 gap-1">
+        <div className="bg-slate-800 border border-slate-700/50 border-t-0 rounded-b-xl p-1.5 space-y-1">
           {variants.slice(0, 4).map(v => (
             <button
               key={v.id}
               onClick={(e) => addWithVariant(e, v.props)}
-              className="px-1.5 py-1 text-[9px] font-semibold text-slate-400 hover:text-indigo-300 bg-slate-700/50 hover:bg-indigo-600/20 hover:border-indigo-500/30 border border-slate-600/30 rounded-md truncate transition-all"
+              onMouseEnter={() => setActiveVariant(v.id)}
+              onMouseLeave={() => setActiveVariant(null)}
               title={v.description}
+              className={`w-full overflow-hidden rounded-lg border transition-all ${
+                activeVariant === v.id
+                  ? 'border-indigo-500 shadow-sm shadow-indigo-900/30'
+                  : 'border-slate-600/30 hover:border-indigo-400/40'
+              }`}
             >
-              {v.label}
+              <VariantMiniWireframe type={type} variantId={v.id} />
+              <div className={`px-1.5 py-1 text-[9px] font-semibold text-left transition-colors ${
+                activeVariant === v.id ? 'bg-indigo-600/20 text-indigo-300' : 'bg-slate-700/50 text-slate-400'
+              }`}>
+                {v.label}
+              </div>
             </button>
           ))}
         </div>

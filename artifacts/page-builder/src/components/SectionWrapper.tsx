@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { Section } from '../types/builder';
@@ -8,6 +8,12 @@ import { Trash2, Copy, ChevronUp, ChevronDown, GripVertical, Sparkles, Bookmark,
 import { saveBlock } from './TemplatesModal';
 import { toast } from 'sonner';
 import { nanoid } from 'nanoid';
+
+interface ContextMenuState {
+  x: number;
+  y: number;
+  visible: boolean;
+}
 
 interface Props {
   section: Section;
@@ -27,6 +33,8 @@ export function SectionWrapper({ section, index, totalSections }: Props) {
   const isSelected = selectedSectionId === section.id;
   const [savingName, setSavingName] = useState('');
   const [showSaveInput, setShowSaveInput] = useState(false);
+  const [ctxMenu, setCtxMenu] = useState<ContextMenuState>({ x: 0, y: 0, visible: false });
+  const ctxRef = useRef<HTMLDivElement>(null);
 
   const style = {
     transform: CSS.Transform.toString(transform),
@@ -34,6 +42,27 @@ export function SectionWrapper({ section, index, totalSections }: Props) {
     zIndex: isDragging ? 50 : 1,
     opacity: isDragging ? 0.4 : 1,
   };
+
+  // Close context menu on outside click
+  useEffect(() => {
+    if (!ctxMenu.visible) return;
+    const handler = (e: MouseEvent) => {
+      if (ctxRef.current && !ctxRef.current.contains(e.target as Node)) {
+        setCtxMenu(m => ({ ...m, visible: false }));
+      }
+    };
+    window.addEventListener('mousedown', handler);
+    return () => window.removeEventListener('mousedown', handler);
+  }, [ctxMenu.visible]);
+
+  const handleContextMenu = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    selectSection(section.id);
+    setCtxMenu({ x: e.clientX, y: e.clientY, visible: true });
+  };
+
+  const closeCtx = () => setCtxMenu(m => ({ ...m, visible: false }));
 
   const handleDuplicate = (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -55,15 +84,14 @@ export function SectionWrapper({ section, index, totalSections }: Props) {
     removeSection(section.id);
   };
 
-  const handleSaveClick = (e: React.MouseEvent) => {
-    e.stopPropagation();
+  const openSaveInput = () => {
     const defaultName = section.type.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
     setSavingName(defaultName);
     setShowSaveInput(true);
   };
 
-  const handleSaveConfirm = (e: React.MouseEvent) => {
-    e.stopPropagation();
+  const handleSaveConfirm = (e?: React.MouseEvent | React.KeyboardEvent) => {
+    e?.stopPropagation();
     const name = savingName.trim() || section.type;
     saveBlock({
       id: nanoid(),
@@ -80,11 +108,8 @@ export function SectionWrapper({ section, index, totalSections }: Props) {
   };
 
   const handleSaveKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === 'Enter') {
-      handleSaveConfirm(e as unknown as React.MouseEvent);
-    } else if (e.key === 'Escape') {
-      setShowSaveInput(false);
-    }
+    if (e.key === 'Enter') handleSaveConfirm(e);
+    else if (e.key === 'Escape') setShowSaveInput(false);
   };
 
   return (
@@ -92,12 +117,10 @@ export function SectionWrapper({ section, index, totalSections }: Props) {
       ref={setNodeRef} 
       style={style} 
       className={`relative group cursor-pointer border-2 transition-colors ${isSelected ? 'border-indigo-500' : 'border-transparent hover:border-indigo-500/30'}`}
-      onClick={(e) => {
-        e.stopPropagation();
-        selectSection(section.id);
-      }}
+      onClick={(e) => { e.stopPropagation(); selectSection(section.id); }}
+      onContextMenu={handleContextMenu}
     >
-      {/* Save name input popover */}
+      {/* Save name input popover (opened from context menu or toolbar) */}
       {showSaveInput && (
         <div
           className="absolute top-14 right-4 z-50 bg-slate-800 border border-slate-600 rounded-xl shadow-2xl p-3 flex items-center gap-2 min-w-[220px]"
@@ -138,22 +161,64 @@ export function SectionWrapper({ section, index, totalSections }: Props) {
         <button onClick={handleDuplicate} className="p-2 text-slate-400 hover:text-white hover:bg-slate-800 rounded" title="Duplicate">
           <Copy size={16} />
         </button>
-        <button
-          onClick={handleSaveClick}
-          className={`p-2 hover:bg-slate-800 rounded transition-colors ${showSaveInput ? 'text-indigo-400' : 'text-slate-400 hover:text-indigo-300'}`}
-          title="Save as block"
-        >
-          <Bookmark size={16} />
-        </button>
-        <button className="p-2 text-indigo-400 hover:text-indigo-300 hover:bg-slate-800 rounded relative group/ai" title="AI Edit (Phase 5)">
+        <button className="p-2 text-indigo-400 hover:text-indigo-300 hover:bg-slate-800 rounded relative group/ai" title="AI Edit (coming soon)">
           <Sparkles size={16} />
-          <span className="absolute -bottom-8 left-1/2 -translate-x-1/2 bg-slate-800 text-xs text-slate-300 py-1 px-2 rounded opacity-0 group-hover/ai:opacity-100 pointer-events-none whitespace-nowrap">Phase 5</span>
         </button>
         <div className="w-px h-4 bg-slate-700 mx-1" />
         <button onClick={handleDelete} className="p-2 text-red-400 hover:text-red-300 hover:bg-red-950/30 rounded" title="Delete">
           <Trash2 size={16} />
         </button>
       </div>
+
+      {/* Right-click context menu */}
+      {ctxMenu.visible && (
+        <div
+          ref={ctxRef}
+          className="fixed bg-slate-900 border border-slate-700 rounded-xl shadow-2xl py-1.5 min-w-[180px] z-[999]"
+          style={{ left: ctxMenu.x, top: ctxMenu.y, transform: 'translateY(-8px)' }}
+          onClick={(e) => e.stopPropagation()}
+        >
+          <button
+            onClick={() => { closeCtx(); openSaveInput(); }}
+            className="w-full flex items-center gap-2.5 px-3 py-2 text-sm text-slate-300 hover:bg-indigo-600/20 hover:text-indigo-300 transition-colors"
+          >
+            <Bookmark size={14} className="text-indigo-400" />
+            Save as Block…
+          </button>
+          <div className="h-px bg-slate-800 my-1" />
+          <button
+            onClick={() => { closeCtx(); duplicateSection(section.id); }}
+            className="w-full flex items-center gap-2.5 px-3 py-2 text-sm text-slate-300 hover:bg-slate-800 transition-colors"
+          >
+            <Copy size={14} className="text-slate-400" />
+            Duplicate Section
+          </button>
+          <button
+            onClick={() => { closeCtx(); if (index > 0) moveSection(index, index - 1); }}
+            disabled={index === 0}
+            className="w-full flex items-center gap-2.5 px-3 py-2 text-sm text-slate-300 hover:bg-slate-800 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+          >
+            <ChevronUp size={14} className="text-slate-400" />
+            Move Up
+          </button>
+          <button
+            onClick={() => { closeCtx(); if (index < totalSections - 1) moveSection(index, index + 1); }}
+            disabled={index === totalSections - 1}
+            className="w-full flex items-center gap-2.5 px-3 py-2 text-sm text-slate-300 hover:bg-slate-800 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+          >
+            <ChevronDown size={14} className="text-slate-400" />
+            Move Down
+          </button>
+          <div className="h-px bg-slate-800 my-1" />
+          <button
+            onClick={() => { closeCtx(); removeSection(section.id); }}
+            className="w-full flex items-center gap-2.5 px-3 py-2 text-sm text-red-400 hover:bg-red-950/30 hover:text-red-300 transition-colors"
+          >
+            <Trash2 size={14} />
+            Delete Section
+          </button>
+        </div>
+      )}
 
       {/* Render the actual section content */}
       <div className={`pointer-events-none ${isDragging ? 'opacity-50' : ''}`}>
