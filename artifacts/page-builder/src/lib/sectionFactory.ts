@@ -12,6 +12,6 @@ export function makeSectionFromDefaults(
   return {
     id: id ?? nanoid(),
     type,
-    props: merged as Section['props'],
+    props: merged as unknown as Section['props'],
   };
 }
