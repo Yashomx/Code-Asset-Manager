@@ -19,7 +19,6 @@ export function SectionWrapper({ section, index, totalSections }: Props) {
   const selectSection = useBuilderStore(s => s.selectSection);
   const removeSection = useBuilderStore(s => s.removeSection);
   const moveSection = useBuilderStore(s => s.moveSection);
-  const addSection = useBuilderStore(s => s.addSection);
 
   const isSelected = selectedSectionId === section.id;
 
@@ -30,9 +29,11 @@ export function SectionWrapper({ section, index, totalSections }: Props) {
     opacity: isDragging ? 0.4 : 1,
   };
 
+  const duplicateSection = useBuilderStore(s => s.duplicateSection);
+
   const handleDuplicate = (e: React.MouseEvent) => {
     e.stopPropagation();
-    addSection(section.type, index + 1);
+    duplicateSection(section.id);
   };
 
   const handleMoveUp = (e: React.MouseEvent) => {

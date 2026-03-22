@@ -128,10 +128,21 @@ export const SECTION_SCHEMAS: Record<SectionType, SectionSchemaField[]> = {
     { key: 'subheadline', label: 'Subheadline', type: 'textarea' },
     { key: 'ctaText', label: 'CTA Text', type: 'text' },
     { key: 'ctaUrl', label: 'CTA Link', type: 'text' },
-    { key: 'layout', label: 'Layout', type: 'select', options: [{label: 'Centered', value: 'centered'}, {label: 'Split', value: 'split'}] },
-    { key: 'backgroundType', label: 'Background', type: 'select', options: [{label: 'Solid Color', value: 'solid'}, {label: 'Image', value: 'image'}] },
+    { key: 'layout', label: 'Layout', type: 'select', options: [
+      {label: 'Centered', value: 'centered'},
+      {label: 'Split (Text + Media)', value: 'split'},
+      {label: 'Video Hero (Text + Embedded Video)', value: 'video'}
+    ]},
+    { key: 'heroVideoUrl', label: 'Hero Video Embed URL (for Video layout)', type: 'text' },
+    { key: 'backgroundType', label: 'Background Type', type: 'select', options: [
+      {label: 'Solid Color', value: 'solid'},
+      {label: 'Image', value: 'image'},
+      {label: 'Video', value: 'video'}
+    ]},
     { key: 'bgColor', label: 'Bg Color', type: 'color' },
     { key: 'bgImage', label: 'Bg Image URL', type: 'image' },
+    { key: 'bgVideoUrl', label: 'Bg Video URL (mp4)', type: 'text' },
+    { key: 'overlayOpacity', label: 'Overlay Opacity (0–100)', type: 'text' },
   ],
   features: [
     { key: 'headline', label: 'Headline', type: 'text' },

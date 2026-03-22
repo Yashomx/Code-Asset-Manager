@@ -1,16 +1,35 @@
 import React, { useState } from 'react';
 import { useBuilderStore } from '../store/useBuilderStore';
 import { SectionType } from '../types/builder';
-import { Layers, LayoutTemplate, FileText, Plus, GripVertical, Trash2, Eye } from 'lucide-react';
+import { Layers, LayoutTemplate, FileText, Plus, GripVertical, Trash2, Eye, Edit2, Check, X } from 'lucide-react';
 import { DndContext, closestCenter } from '@dnd-kit/core';
 import { arrayMove, SortableContext, verticalListSortingStrategy, useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 
 const BLOCKS: { category: string, items: { type: SectionType, label: string }[] }[] = [
-  { category: 'Hero & Video', items: [{ type: 'hero', label: 'Hero Section' }, { type: 'vsl', label: 'Video Sales Letter' }] },
-  { category: 'Content', items: [{ type: 'features', label: 'Features Grid' }, { type: 'testimonials', label: 'Testimonials' }, { type: 'faq', label: 'FAQ Accordion' }, { type: 'testimonial_carousel', label: 'Testimonial Carousel' }, { type: 'image_gallery', label: 'Image Gallery' }] },
-  { category: 'Conversion', items: [{ type: 'cta', label: 'Call to Action' }, { type: 'countdown', label: 'Countdown Timer' }, { type: 'checkout', label: 'Checkout Form' }, { type: 'order_bump', label: 'Order Bump' }, { type: 'upsell', label: 'Upsell / OTO' }] },
-  { category: 'Page Templates', items: [{ type: 'pricing', label: 'Pricing Table' }, { type: 'thank_you', label: 'Thank You Page' }, { type: 'webinar', label: 'Webinar Reg' }] },
+  { category: 'Hero & Video', items: [
+    { type: 'hero', label: 'Hero Section' },
+    { type: 'vsl', label: 'Video Sales Letter' }
+  ]},
+  { category: 'Content', items: [
+    { type: 'features', label: 'Features Grid' },
+    { type: 'testimonials', label: 'Testimonials' },
+    { type: 'faq', label: 'FAQ Accordion' },
+    { type: 'testimonial_carousel', label: 'Testimonial Carousel' },
+    { type: 'image_gallery', label: 'Image Gallery' }
+  ]},
+  { category: 'Conversion', items: [
+    { type: 'cta', label: 'Call to Action' },
+    { type: 'countdown', label: 'Countdown Timer' },
+    { type: 'checkout', label: 'Checkout Form' },
+    { type: 'order_bump', label: 'Order Bump' },
+    { type: 'upsell', label: 'Upsell / OTO' }
+  ]},
+  { category: 'Page Templates', items: [
+    { type: 'pricing', label: 'Pricing Table' },
+    { type: 'thank_you', label: 'Thank You Page' },
+    { type: 'webinar', label: 'Webinar Reg' }
+  ]},
 ];
 
 function SortableLayerItem({ section, index }: { section: any, index: number }) {
@@ -21,23 +40,80 @@ function SortableLayerItem({ section, index }: { section: any, index: number }) 
 
   const style = { transform: CSS.Transform.toString(transform), transition };
 
+  const typeLabel = section.type.replace(/_/g, ' ').replace(/\b\w/g, (c: string) => c.toUpperCase());
+
   return (
-    <div 
-      ref={setNodeRef} 
-      style={style} 
+    <div
+      ref={setNodeRef}
+      style={style}
       className={`flex items-center p-3 mb-2 rounded-lg border cursor-pointer ${selectedSectionId === section.id ? 'bg-indigo-950 border-indigo-500/50' : 'bg-slate-800/50 border-slate-700/50 hover:bg-slate-800'}`}
       onClick={() => selectSection(section.id)}
     >
       <div {...attributes} {...listeners} className="text-slate-500 hover:text-white cursor-grab px-1 -ml-1">
         <GripVertical size={14} />
       </div>
-      <div className="flex-1 ml-2 font-medium text-sm text-slate-200">
-        {section.type.toUpperCase()}
+      <div className="flex-1 ml-2 font-medium text-sm text-slate-200 truncate">
+        {typeLabel}
       </div>
       <div className="flex items-center gap-1 opacity-50 hover:opacity-100 transition-opacity">
-        <button className="p-1 hover:text-white"><Eye size={14} /></button>
+        <button className="p-1 hover:text-white" onClick={(e) => { e.stopPropagation(); selectSection(section.id); }}><Eye size={14} /></button>
         <button className="p-1 hover:text-red-400" onClick={(e) => { e.stopPropagation(); removeSection(section.id); }}><Trash2 size={14} /></button>
       </div>
+    </div>
+  );
+}
+
+function PageItem({ page, isActive }: { page: any, isActive: boolean }) {
+  const store = useBuilderStore();
+  const [editing, setEditing] = useState(false);
+  const [editName, setEditName] = useState(page.name);
+  const canDelete = store.pages.length > 1;
+
+  const confirmRename = () => {
+    if (editName.trim()) store.renamePage(page.id, editName.trim());
+    setEditing(false);
+  };
+
+  return (
+    <div
+      className={`group flex items-center p-3 rounded-lg border text-sm font-medium cursor-pointer transition-colors ${isActive ? 'bg-indigo-600 border-indigo-500 text-white' : 'bg-slate-800 border-slate-700 text-slate-300 hover:bg-slate-700'}`}
+      onClick={() => !editing && store.setActivePage(page.id)}
+    >
+      {editing ? (
+        <div className="flex items-center gap-1 flex-1" onClick={(e) => e.stopPropagation()}>
+          <input
+            autoFocus
+            value={editName}
+            onChange={(e) => setEditName(e.target.value)}
+            onKeyDown={(e) => { if (e.key === 'Enter') confirmRename(); if (e.key === 'Escape') setEditing(false); }}
+            className="flex-1 bg-slate-900 border border-indigo-500 rounded px-2 py-0.5 text-white text-xs focus:outline-none"
+          />
+          <button onClick={confirmRename} className="p-0.5 hover:text-green-400"><Check size={12} /></button>
+          <button onClick={() => setEditing(false)} className="p-0.5 hover:text-red-400"><X size={12} /></button>
+        </div>
+      ) : (
+        <>
+          <span className="flex-1 truncate">{page.name}</span>
+          <div className={`flex items-center gap-1 ${isActive ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'} transition-opacity`}>
+            <button
+              onClick={(e) => { e.stopPropagation(); setEditing(true); setEditName(page.name); }}
+              className={`p-1 rounded hover:bg-white/10 ${isActive ? 'text-white/70 hover:text-white' : 'text-slate-400 hover:text-white'}`}
+              title="Rename page"
+            >
+              <Edit2 size={12} />
+            </button>
+            {canDelete && (
+              <button
+                onClick={(e) => { e.stopPropagation(); store.deletePage(page.id); }}
+                className={`p-1 rounded hover:bg-white/10 ${isActive ? 'text-white/70 hover:text-red-300' : 'text-slate-400 hover:text-red-400'}`}
+                title="Delete page"
+              >
+                <Trash2 size={12} />
+              </button>
+            )}
+          </div>
+        </>
+      )}
     </div>
   );
 }
@@ -48,16 +124,30 @@ export function LeftPanel() {
   const activePage = store.pages.find(p => p.id === store.activePageId);
   const sections = activePage?.sections || [];
 
+  const handleAddPage = () => {
+    const name = `Page ${store.pages.length + 1}`;
+    store.addPage(name);
+  };
+
   return (
     <div className="w-[280px] bg-slate-900 border-r border-slate-800 flex flex-col h-full shrink-0">
       <div className="flex border-b border-slate-800">
-        <button onClick={() => setActiveTab('blocks')} className={`flex-1 py-4 flex flex-col items-center gap-1 text-xs font-medium border-b-2 transition-colors ${activeTab === 'blocks' ? 'border-indigo-500 text-indigo-400' : 'border-transparent text-slate-400 hover:text-slate-200'}`}>
+        <button
+          onClick={() => setActiveTab('blocks')}
+          className={`flex-1 py-4 flex flex-col items-center gap-1 text-xs font-medium border-b-2 transition-colors ${activeTab === 'blocks' ? 'border-indigo-500 text-indigo-400' : 'border-transparent text-slate-400 hover:text-slate-200'}`}
+        >
           <LayoutTemplate size={18} /> Blocks
         </button>
-        <button onClick={() => setActiveTab('layers')} className={`flex-1 py-4 flex flex-col items-center gap-1 text-xs font-medium border-b-2 transition-colors ${activeTab === 'layers' ? 'border-indigo-500 text-indigo-400' : 'border-transparent text-slate-400 hover:text-slate-200'}`}>
+        <button
+          onClick={() => setActiveTab('layers')}
+          className={`flex-1 py-4 flex flex-col items-center gap-1 text-xs font-medium border-b-2 transition-colors ${activeTab === 'layers' ? 'border-indigo-500 text-indigo-400' : 'border-transparent text-slate-400 hover:text-slate-200'}`}
+        >
           <Layers size={18} /> Layers
         </button>
-        <button onClick={() => setActiveTab('pages')} className={`flex-1 py-4 flex flex-col items-center gap-1 text-xs font-medium border-b-2 transition-colors ${activeTab === 'pages' ? 'border-indigo-500 text-indigo-400' : 'border-transparent text-slate-400 hover:text-slate-200'}`}>
+        <button
+          onClick={() => setActiveTab('pages')}
+          className={`flex-1 py-4 flex flex-col items-center gap-1 text-xs font-medium border-b-2 transition-colors ${activeTab === 'pages' ? 'border-indigo-500 text-indigo-400' : 'border-transparent text-slate-400 hover:text-slate-200'}`}
+        >
           <FileText size={18} /> Pages
         </button>
       </div>
@@ -70,7 +160,7 @@ export function LeftPanel() {
                 <h4 className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-3">{cat.category}</h4>
                 <div className="grid grid-cols-2 gap-2">
                   {cat.items.map(item => (
-                    <button 
+                    <button
                       key={item.type}
                       onClick={() => store.addSection(item.type)}
                       className="p-3 bg-slate-800/50 hover:bg-slate-800 border border-slate-700/50 hover:border-indigo-500/30 rounded-xl flex flex-col items-center justify-center text-center gap-2 transition-all hover:scale-[1.02]"
@@ -89,35 +179,40 @@ export function LeftPanel() {
 
         {activeTab === 'layers' && (
           <div>
-             {sections.length === 0 ? (
-               <p className="text-slate-500 text-sm text-center mt-10">No sections added yet.</p>
-             ) : (
-               <DndContext collisionDetection={closestCenter} onDragEnd={(e) => {
-                 const { active, over } = e;
-                 if (active.id !== over?.id) {
-                   const oldIdx = sections.findIndex(s => s.id === active.id);
-                   const newIdx = sections.findIndex(s => s.id === over?.id);
-                   store.moveSection(oldIdx, newIdx);
-                 }
-               }}>
-                 <SortableContext items={sections.map(s => s.id)} strategy={verticalListSortingStrategy}>
-                   {sections.map((s, i) => <SortableLayerItem key={s.id} section={s} index={i} />)}
-                 </SortableContext>
-               </DndContext>
-             )}
+            {sections.length === 0 ? (
+              <div className="text-center mt-12">
+                <p className="text-slate-500 text-sm">No sections yet.</p>
+                <p className="text-slate-600 text-xs mt-2">Click the Blocks tab to add sections.</p>
+              </div>
+            ) : (
+              <DndContext collisionDetection={closestCenter} onDragEnd={(e) => {
+                const { active, over } = e;
+                if (active.id !== over?.id) {
+                  const oldIdx = sections.findIndex(s => s.id === active.id);
+                  const newIdx = sections.findIndex(s => s.id === over?.id);
+                  store.moveSection(oldIdx, newIdx);
+                }
+              }}>
+                <SortableContext items={sections.map(s => s.id)} strategy={verticalListSortingStrategy}>
+                  {sections.map((s, i) => <SortableLayerItem key={s.id} section={s} index={i} />)}
+                </SortableContext>
+              </DndContext>
+            )}
           </div>
         )}
 
         {activeTab === 'pages' && (
           <div className="space-y-2">
-             <button className="w-full py-2 bg-indigo-600/10 text-indigo-400 hover:bg-indigo-600/20 rounded-lg text-sm font-medium border border-indigo-500/20 flex items-center justify-center gap-2 mb-4">
-                <Plus size={16} /> Add New Page
-             </button>
-             {store.pages.map(p => (
-               <div key={p.id} className={`p-3 rounded-lg border text-sm font-medium cursor-pointer ${store.activePageId === p.id ? 'bg-indigo-600 border-indigo-500 text-white' : 'bg-slate-800 border-slate-700 text-slate-300 hover:bg-slate-700'}`}>
-                 {p.name}
-               </div>
-             ))}
+            <button
+              onClick={handleAddPage}
+              className="w-full py-2.5 bg-indigo-600/10 text-indigo-400 hover:bg-indigo-600/20 rounded-lg text-sm font-medium border border-indigo-500/20 flex items-center justify-center gap-2 mb-4 transition-colors"
+            >
+              <Plus size={16} /> Add New Page
+            </button>
+            {store.pages.map(p => (
+              <PageItem key={p.id} page={p} isActive={store.activePageId === p.id} />
+            ))}
+            <p className="text-xs text-slate-600 text-center mt-4">Click a page to switch. Hover for rename/delete.</p>
           </div>
         )}
       </div>

@@ -5,27 +5,36 @@ const sectionWrapperClass = "w-full overflow-hidden flex flex-col relative";
 
 export const HeroSection = ({ props }: { props: any }) => {
   const isSplit = props.layout === 'split';
+  const isVideo = props.layout === 'video';
   const hasBgImage = props.backgroundType === 'image' && props.bgImage;
-  
+  const hasBgVideo = props.backgroundType === 'video' && props.bgVideoUrl;
+
   return (
-    <div 
+    <div
       className={`${sectionWrapperClass} min-h-[500px] items-center justify-center py-20 px-6 sm:px-12 relative`}
-      style={{ 
+      style={{
         backgroundColor: props.bgColor || 'var(--builder-primary)',
         backgroundImage: hasBgImage ? `url(${props.bgImage})` : 'none',
         backgroundSize: 'cover',
         backgroundPosition: 'center'
       }}
     >
-      {hasBgImage && (
-        <div 
-          className="absolute inset-0 bg-black" 
-          style={{ opacity: (props.overlayOpacity || 50) / 100 }} 
+      {hasBgVideo && (
+        <video
+          autoPlay muted loop playsInline
+          className="absolute inset-0 w-full h-full object-cover z-0"
+          src={props.bgVideoUrl}
         />
       )}
-      
-      <div className={`relative z-10 w-full max-w-6xl mx-auto flex ${isSplit ? 'flex-col md:flex-row text-left' : 'flex-col text-center items-center'} gap-12`}>
-        <div className={`flex-1 flex flex-col ${isSplit ? 'items-start' : 'items-center'} gap-6`}>
+      {(hasBgImage || hasBgVideo) && (
+        <div
+          className="absolute inset-0 bg-black z-[1]"
+          style={{ opacity: (props.overlayOpacity || 50) / 100 }}
+        />
+      )}
+
+      <div className={`relative z-10 w-full max-w-6xl mx-auto flex ${(isSplit || isVideo) ? 'flex-col md:flex-row text-left' : 'flex-col text-center items-center'} gap-12`}>
+        <div className={`flex-1 flex flex-col ${(isSplit || isVideo) ? 'items-start' : 'items-center'} gap-6`}>
           <h1 className="text-4xl md:text-6xl font-bold tracking-tight text-white" style={{ fontFamily: 'var(--builder-font-heading)' }}>
             {props.headline}
           </h1>
@@ -38,11 +47,22 @@ export const HeroSection = ({ props }: { props: any }) => {
             </button>
           )}
         </div>
-        {isSplit && (
+        {(isSplit || isVideo) && (
           <div className="flex-1 w-full flex justify-center">
-             <div className="w-full max-w-md aspect-video bg-slate-800/50 rounded-xl border border-slate-700 backdrop-blur flex items-center justify-center">
-                <span className="text-slate-400">Media Area</span>
-             </div>
+            {isVideo && props.heroVideoUrl ? (
+              <div className="w-full max-w-lg aspect-video overflow-hidden shadow-2xl" style={{ borderRadius: 'var(--builder-radius)' }}>
+                <iframe
+                  src={props.heroVideoUrl}
+                  className="w-full h-full"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowFullScreen
+                />
+              </div>
+            ) : (
+              <div className="w-full max-w-md aspect-video bg-slate-800/50 rounded-xl border border-slate-700 backdrop-blur flex items-center justify-center">
+                <span className="text-slate-400">{isVideo ? 'Add heroVideoUrl in settings' : 'Media Area'}</span>
+              </div>
+            )}
           </div>
         )}
       </div>

@@ -2,14 +2,16 @@ import { useEffect, useRef } from 'react';
 import { useBuilderStore } from '../store/useBuilderStore';
 import { toast } from 'sonner';
 
+const AUTOSAVE_KEY = 'page-builder-state';
+const AUTOSAVE_INTERVAL_MS = 30_000;
+
 export function useAutosave() {
   const store = useBuilderStore();
-  const debounceTimer = useRef<NodeJS.Timeout>(null);
   const isInitialMount = useRef(true);
+  const dirtyRef = useRef(false);
 
-  // Load state on mount
   useEffect(() => {
-    const saved = localStorage.getItem('page-builder-state');
+    const saved = localStorage.getItem(AUTOSAVE_KEY);
     if (saved) {
       try {
         const parsed = JSON.parse(saved);
@@ -22,7 +24,7 @@ export function useAutosave() {
             },
             cancel: {
               label: 'Discard',
-              onClick: () => localStorage.removeItem('page-builder-state')
+              onClick: () => localStorage.removeItem(AUTOSAVE_KEY)
             }
           });
         }
@@ -32,30 +34,43 @@ export function useAutosave() {
     }
   }, []);
 
-  // Save state on change
   useEffect(() => {
     if (isInitialMount.current) {
       isInitialMount.current = false;
       return;
     }
-
-    if (debounceTimer.current) clearTimeout(debounceTimer.current);
-
+    dirtyRef.current = true;
     store.setIsSaving(true);
-    
-    debounceTimer.current = setTimeout(() => {
+  }, [store.pages, store.globalTokens, store.pageTitle]);
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      if (!dirtyRef.current) return;
+
       const stateToSave = {
         pages: store.pages,
         globalTokens: store.globalTokens,
         pageTitle: store.pageTitle
       };
-      localStorage.setItem('page-builder-state', JSON.stringify(stateToSave));
-      
-      setTimeout(() => store.setIsSaving(false), 500); // artificial delay to show "Saved" UI
-    }, 1500);
+      localStorage.setItem(AUTOSAVE_KEY, JSON.stringify(stateToSave));
+      dirtyRef.current = false;
+      store.setIsSaving(false);
+    }, AUTOSAVE_INTERVAL_MS);
 
-    return () => {
-      if (debounceTimer.current) clearTimeout(debounceTimer.current);
+    return () => clearInterval(interval);
+  }, [store.pages, store.globalTokens, store.pageTitle]);
+
+  useEffect(() => {
+    const handleBeforeUnload = () => {
+      if (!dirtyRef.current) return;
+      const stateToSave = {
+        pages: store.pages,
+        globalTokens: store.globalTokens,
+        pageTitle: store.pageTitle
+      };
+      localStorage.setItem(AUTOSAVE_KEY, JSON.stringify(stateToSave));
     };
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    return () => window.removeEventListener('beforeunload', handleBeforeUnload);
   }, [store.pages, store.globalTokens, store.pageTitle]);
 }

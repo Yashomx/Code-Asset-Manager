@@ -16,8 +16,8 @@ interface BuilderState {
   };
   isSaving: boolean;
   
-  // Actions
   addSection: (type: SectionType, index?: number) => void;
+  duplicateSection: (id: string) => void;
   updateSection: (id: string, props: Record<string, any>) => void;
   removeSection: (id: string) => void;
   moveSection: (fromIndex: number, toIndex: number) => void;
@@ -29,6 +29,10 @@ interface BuilderState {
   redo: () => void;
   setIsSaving: (saving: boolean) => void;
   loadState: (state: Partial<BuilderState>) => void;
+  addPage: (name: string) => void;
+  deletePage: (id: string) => void;
+  renamePage: (id: string, name: string) => void;
+  setActivePage: (id: string) => void;
 }
 
 const DEFAULT_TOKENS: GlobalTokens = {
@@ -62,7 +66,7 @@ export const useBuilderStore = create<BuilderState>((set, get) => ({
       const newSection: Section = {
         id: nanoid(),
         type,
-        props: JSON.parse(JSON.stringify(SECTION_DEFAULTS[type])) // deep copy
+        props: JSON.parse(JSON.stringify(SECTION_DEFAULTS[type]))
       };
 
       const newSections = [...activePage.sections];
@@ -72,13 +76,42 @@ export const useBuilderStore = create<BuilderState>((set, get) => ({
         newSections.push(newSection);
       }
 
-      const newPages = state.pages.map(p => 
-        p.id === state.activePageId ? { ...p, sections: newSections } : p
-      );
+      return {
+        pages: state.pages.map(p =>
+          p.id === state.activePageId ? { ...p, sections: newSections } : p
+        ),
+        selectedSectionId: newSection.id,
+        history: {
+          past: [...state.history.past, activePage.sections],
+          future: []
+        }
+      };
+    });
+  },
+
+  duplicateSection: (id) => {
+    set((state) => {
+      const activePage = state.pages.find(p => p.id === state.activePageId);
+      if (!activePage) return state;
+
+      const idx = activePage.sections.findIndex(s => s.id === id);
+      if (idx === -1) return state;
+
+      const original = activePage.sections[idx];
+      const clone: Section = {
+        id: nanoid(),
+        type: original.type,
+        props: JSON.parse(JSON.stringify(original.props))
+      };
+
+      const newSections = [...activePage.sections];
+      newSections.splice(idx + 1, 0, clone);
 
       return {
-        pages: newPages,
-        selectedSectionId: newSection.id,
+        pages: state.pages.map(p =>
+          p.id === state.activePageId ? { ...p, sections: newSections } : p
+        ),
+        selectedSectionId: clone.id,
         history: {
           past: [...state.history.past, activePage.sections],
           future: []
@@ -92,15 +125,14 @@ export const useBuilderStore = create<BuilderState>((set, get) => ({
       const activePage = state.pages.find(p => p.id === state.activePageId);
       if (!activePage) return state;
 
-      const newSections = activePage.sections.map(s => 
+      const newSections = activePage.sections.map(s =>
         s.id === id ? { ...s, props: { ...s.props, ...props } } : s
       );
 
       return {
-        pages: state.pages.map(p => 
+        pages: state.pages.map(p =>
           p.id === state.activePageId ? { ...p, sections: newSections } : p
-        ),
-        // Don't push to history on every keystroke, handle history via debounced save in the component
+        )
       };
     });
   },
@@ -113,7 +145,7 @@ export const useBuilderStore = create<BuilderState>((set, get) => ({
       const newSections = activePage.sections.filter(s => s.id !== id);
 
       return {
-        pages: state.pages.map(p => 
+        pages: state.pages.map(p =>
           p.id === state.activePageId ? { ...p, sections: newSections } : p
         ),
         selectedSectionId: state.selectedSectionId === id ? null : state.selectedSectionId,
@@ -135,7 +167,7 @@ export const useBuilderStore = create<BuilderState>((set, get) => ({
       newSections.splice(toIndex, 0, movedItem);
 
       return {
-        pages: state.pages.map(p => 
+        pages: state.pages.map(p =>
           p.id === state.activePageId ? { ...p, sections: newSections } : p
         ),
         history: {
@@ -150,10 +182,44 @@ export const useBuilderStore = create<BuilderState>((set, get) => ({
   setPreviewMode: (mode) => set({ previewMode: mode }),
   updateGlobalTokens: (tokens) => set((state) => ({ globalTokens: { ...state.globalTokens, ...tokens } })),
   setPageTitle: (title) => set({ pageTitle: title }),
-  
+
+  addPage: (name) => {
+    const newPage: Page = { id: nanoid(), name, sections: [] };
+    set((state) => ({
+      pages: [...state.pages, newPage],
+      activePageId: newPage.id,
+      selectedSectionId: null,
+      history: { past: [], future: [] }
+    }));
+  },
+
+  deletePage: (id) => {
+    set((state) => {
+      if (state.pages.length <= 1) return state;
+      const newPages = state.pages.filter(p => p.id !== id);
+      const newActiveId = state.activePageId === id ? newPages[0].id : state.activePageId;
+      return {
+        pages: newPages,
+        activePageId: newActiveId,
+        selectedSectionId: null,
+        history: { past: [], future: [] }
+      };
+    });
+  },
+
+  renamePage: (id, name) => {
+    set((state) => ({
+      pages: state.pages.map(p => p.id === id ? { ...p, name } : p)
+    }));
+  },
+
+  setActivePage: (id) => {
+    set({ activePageId: id, selectedSectionId: null, history: { past: [], future: [] } });
+  },
+
   undo: () => set((state) => {
     if (state.history.past.length === 0) return state;
-    
+
     const activePage = state.pages.find(p => p.id === state.activePageId);
     if (!activePage) return state;
 
@@ -161,7 +227,7 @@ export const useBuilderStore = create<BuilderState>((set, get) => ({
     const newPast = state.history.past.slice(0, -1);
 
     return {
-      pages: state.pages.map(p => 
+      pages: state.pages.map(p =>
         p.id === state.activePageId ? { ...p, sections: previous } : p
       ),
       history: {
@@ -181,7 +247,7 @@ export const useBuilderStore = create<BuilderState>((set, get) => ({
     const newFuture = state.history.future.slice(1);
 
     return {
-      pages: state.pages.map(p => 
+      pages: state.pages.map(p =>
         p.id === state.activePageId ? { ...p, sections: next } : p
       ),
       history: {
