@@ -689,7 +689,7 @@ function SavedBlocksSection() {
     <div>
       <div className="flex items-center gap-2 mb-3">
         <Bookmark size={12} className="text-indigo-400" />
-        <h4 className="text-xs font-bold text-slate-500 uppercase tracking-wider">Saved Blocks</h4>
+        <h4 className="text-xs font-bold text-slate-500 uppercase tracking-wider">My Saved</h4>
         <span className="text-[9px] bg-indigo-600/20 text-indigo-300 px-1.5 py-0.5 rounded-full font-bold ml-auto">{savedBlocks.length}</span>
       </div>
       <div className="grid grid-cols-2 gap-2">

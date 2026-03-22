@@ -59,7 +59,11 @@ export function SectionWrapper({ section, index, totalSections }: Props) {
     e.preventDefault();
     e.stopPropagation();
     selectSection(section.id);
-    setCtxMenu({ x: e.clientX, y: e.clientY, visible: true });
+    const menuW = 200;
+    const menuH = 200;
+    const x = Math.min(e.clientX, window.innerWidth - menuW - 8);
+    const y = Math.min(e.clientY, window.innerHeight - menuH - 8);
+    setCtxMenu({ x, y, visible: true });
   };
 
   const closeCtx = () => setCtxMenu(m => ({ ...m, visible: false }));

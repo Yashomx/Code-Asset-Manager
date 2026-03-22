@@ -268,6 +268,7 @@ export function TemplatesModal({ onClose }: { onClose: () => void }) {
   const [previewTemplate, setPreviewTemplate] = useState<PageTemplate | null>(null);
   const previewTemplateId = (previewTemplate as PageTemplate | null)?.id ?? null;
   const [confirmMode, setConfirmMode] = useState<'replace' | 'add' | null>(null);
+  const [pendingSavedBlock, setPendingSavedBlock] = useState<SavedBlock | null>(null);
   const [tierFilter, setTierFilter] = useState<'all' | 'free' | 'pro'>('all');
   const [themeFilter, setThemeFilter] = useState<'all' | 'dark' | 'light'>('all');
   const [savedBlocks, setSavedBlocks] = useState<SavedBlock[]>([]);
@@ -326,7 +327,7 @@ export function TemplatesModal({ onClose }: { onClose: () => void }) {
     }
   };
 
-  const applySavedBlock = (block: SavedBlock, mode: 'replace' | 'add') => {
+  const doApplySavedBlock = (block: SavedBlock, mode: 'replace' | 'add') => {
     const defaults = JSON.parse(JSON.stringify(SECTION_DEFAULTS[block.section.type] ?? {})) as Record<string, unknown>;
     const merged = { ...defaults, ...block.section.props };
     const newSection: Section = { id: nanoid(), type: block.section.type, props: merged as unknown as Section['props'] };
@@ -337,8 +338,17 @@ export function TemplatesModal({ onClose }: { onClose: () => void }) {
           : p
       ),
     });
+    setPendingSavedBlock(null);
     onClose();
-    toast.success('Block added!', { description: `"${block.name}" added to your page.` });
+    toast.success(mode === 'replace' ? 'Page replaced!' : 'Block added!', { description: `"${block.name}" ${mode === 'replace' ? 'replaced your page.' : 'added to your page.'}` });
+  };
+
+  const applySavedBlock = (block: SavedBlock, mode: 'replace' | 'add') => {
+    if (mode === 'replace' && store.pages.find(p => p.id === store.activePageId)?.sections.length) {
+      setPendingSavedBlock(block);
+    } else {
+      doApplySavedBlock(block, mode);
+    }
   };
 
   const handleDeleteSaved = (id: string, e: React.MouseEvent) => {
@@ -353,6 +363,33 @@ export function TemplatesModal({ onClose }: { onClose: () => void }) {
         className="bg-slate-900 flex flex-col w-full h-full overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
+        {/* Saved-block replace confirmation overlay */}
+        {pendingSavedBlock && (
+          <div className="absolute inset-0 bg-black/70 backdrop-blur-sm z-[200] flex items-center justify-center" onClick={(e) => e.stopPropagation()}>
+            <div className="bg-slate-900 border border-slate-700 rounded-2xl p-8 max-w-md w-full mx-4 text-center">
+              <div className="text-4xl mb-4">⚠️</div>
+              <h3 className="text-xl font-bold text-white mb-2">Replace current page?</h3>
+              <p className="text-slate-400 text-sm mb-6">
+                This will remove all existing sections and replace them with the saved block <strong className="text-white">"{pendingSavedBlock.name}"</strong>.
+              </p>
+              <div className="flex gap-3">
+                <button
+                  onClick={() => setPendingSavedBlock(null)}
+                  className="flex-1 py-2.5 text-sm font-semibold bg-slate-700 hover:bg-slate-600 text-slate-200 rounded-xl transition-colors"
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={() => doApplySavedBlock(pendingSavedBlock, 'replace')}
+                  className="flex-1 py-2.5 text-sm font-semibold bg-amber-600 hover:bg-amber-500 text-white rounded-xl transition-colors"
+                >
+                  Yes, Replace
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
         {/* Header */}
         <div className="px-6 py-4 border-b border-slate-800 flex items-center justify-between shrink-0 bg-slate-900">
           <div className="flex items-center gap-3">
