@@ -31,8 +31,18 @@ router.post("/generate", async (req, res) => {
     steps: Array<{ type: string; name: string }>;
   };
 
-  if (!offer || !steps || !Array.isArray(steps) || steps.length === 0) {
+  if (!offer || typeof offer !== "string" || !steps || !Array.isArray(steps) || steps.length === 0) {
     res.status(400).json({ error: "offer and steps are required" });
+    return;
+  }
+
+  if (offer.length > 2000) {
+    res.status(400).json({ error: "offer must be 2000 characters or fewer" });
+    return;
+  }
+
+  if (steps.length > 10) {
+    res.status(400).json({ error: "Maximum 10 steps per generation request" });
     return;
   }
 
@@ -45,7 +55,6 @@ router.post("/generate", async (req, res) => {
   res.setHeader("Content-Type", "text/event-stream");
   res.setHeader("Cache-Control", "no-cache");
   res.setHeader("Connection", "keep-alive");
-  res.setHeader("Access-Control-Allow-Origin", "*");
 
   const sendEvent = (data: Record<string, unknown>) => {
     res.write(`data: ${JSON.stringify(data)}\n\n`);
