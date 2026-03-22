@@ -177,6 +177,46 @@ export const SECTION_VARIANTS: Partial<Record<SectionType, SectionVariant[]>> = 
     { id: 'brand', label: 'Brand', description: 'Your brand primary color', icon: 'brand', props: { bgColor: 'var(--builder-primary)' } },
     { id: 'red', label: 'Urgent Red', description: 'Red urgency countdown', icon: 'urgent', props: { bgColor: '#991b1b' } },
   ],
+  vsl: [
+    { id: 'dark', label: 'Dark', description: 'Dark background VSL player', icon: 'dark', props: { bgColor: '#0f172a' } },
+    { id: 'light', label: 'Light', description: 'Light background VSL player', icon: 'light', props: { bgColor: '#ffffff' } },
+    { id: 'brand', label: 'Brand', description: 'Brand color background', icon: 'brand', props: { bgColor: 'var(--builder-primary)' } },
+  ],
+  webinar: [
+    { id: 'dark', label: 'Dark', description: 'Dark professional webinar page', icon: 'dark', props: { bgColor: '#0f172a' } },
+    { id: 'light', label: 'Light', description: 'Clean light registration page', icon: 'light', props: { bgColor: '#f8fafc' } },
+    { id: 'brand', label: 'Brand', description: 'Brand-colored webinar page', icon: 'brand', props: { bgColor: 'var(--builder-primary)' } },
+  ],
+  image_gallery: [
+    { id: 'white', label: 'White', description: 'Clean white gallery', icon: 'light', props: { bgColor: '#ffffff' } },
+    { id: 'dark', label: 'Dark', description: 'Dark gallery background', icon: 'dark', props: { bgColor: '#0f172a' } },
+    { id: 'gray', label: 'Gray', description: 'Subtle gray background', icon: 'gray', props: { bgColor: '#f1f5f9' } },
+  ],
+  testimonial_carousel: [
+    { id: 'white', label: 'White', description: 'Clean white carousel', icon: 'light', props: { bgColor: '#ffffff' } },
+    { id: 'light', label: 'Light Gray', description: 'Subtle background carousel', icon: 'gray', props: { bgColor: '#f8fafc' } },
+    { id: 'dark', label: 'Dark', description: 'Dark carousel background', icon: 'dark', props: { bgColor: '#0f172a' } },
+  ],
+  order_bump: [
+    { id: 'amber', label: 'Amber', description: 'Warm amber call-to-action', icon: 'brand', props: { bgColor: '#fffbeb' } },
+    { id: 'white', label: 'White', description: 'Minimal white background', icon: 'light', props: { bgColor: '#ffffff', style: 'minimal' } },
+    { id: 'highlighted', label: 'Highlighted', description: 'Yellow highlighted bump', icon: 'highlight', props: { bgColor: '#fef3c7', style: 'highlighted' } },
+  ],
+  upsell: [
+    { id: 'dark', label: 'Dark', description: 'Bold dark upsell page', icon: 'dark', props: { bgColor: '#0f172a' } },
+    { id: 'brand', label: 'Brand', description: 'Brand-colored upsell', icon: 'brand', props: { bgColor: 'var(--builder-primary)' } },
+    { id: 'red', label: 'Urgent', description: 'Urgent red upsell', icon: 'urgent', props: { bgColor: '#7f1d1d' } },
+  ],
+  checkout: [
+    { id: 'light', label: 'Light', description: 'Clean light checkout', icon: 'light', props: { bgColor: '#f8fafc' } },
+    { id: 'white', label: 'White', description: 'Pure white checkout', icon: 'white', props: { bgColor: '#ffffff' } },
+    { id: 'dark', label: 'Dark', description: 'Dark themed checkout', icon: 'dark', props: { bgColor: '#0f172a' } },
+  ],
+  thank_you: [
+    { id: 'white', label: 'White', description: 'Clean white thank you page', icon: 'light', props: { bgColor: '#ffffff' } },
+    { id: 'light', label: 'Light Gray', description: 'Subtle light confirmation', icon: 'gray', props: { bgColor: '#f8fafc' } },
+    { id: 'brand', label: 'Brand', description: 'Brand-colored celebration', icon: 'brand', props: { bgColor: 'var(--builder-primary)' } },
+  ],
 };
 
 // Define schemas for the property editor

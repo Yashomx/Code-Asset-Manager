@@ -84,8 +84,9 @@ export const CountdownSection = ({ props }: { props: CountdownProps }) => {
 };
 
 export const CheckoutSection = ({ props }: { props: CheckoutProps }) => {
+  const bg = props.bgColor || '#f8fafc';
   return (
-    <div className={`${sectionWrapperClass} py-20 px-6 sm:px-12 bg-slate-50`}>
+    <div className={`${sectionWrapperClass} py-20 px-6 sm:px-12`} style={{ backgroundColor: bg }}>
       <div className="max-w-5xl mx-auto w-full">
         <h2 className="text-3xl font-bold text-center text-slate-900 mb-12">{props.headline}</h2>
 

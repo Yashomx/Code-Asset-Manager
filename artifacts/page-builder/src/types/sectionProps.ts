@@ -20,8 +20,9 @@ export interface FeatureItem {
 export interface FeaturesProps {
   headline: string;
   subheadline: string;
-  layout: 'grid' | 'list';
+  layout: 'grid' | 'list' | 'alternating';
   items: FeatureItem[];
+  bgColor?: string;
 }
 
 export interface PricingPlan {
@@ -36,6 +37,8 @@ export interface PricingPlan {
 export interface PricingProps {
   headline: string;
   plans: PricingPlan[];
+  layout?: 'cards' | 'compact' | 'centered';
+  bgColor?: string;
 }
 
 export interface TestimonialItem {
@@ -46,8 +49,9 @@ export interface TestimonialItem {
 
 export interface TestimonialsProps {
   headline: string;
-  layout: 'grid' | 'masonry';
+  layout: 'grid' | 'masonry' | 'wall';
   items: TestimonialItem[];
+  bgColor?: string;
 }
 
 export interface FAQItem {
@@ -58,6 +62,8 @@ export interface FAQItem {
 export interface FAQProps {
   headline: string;
   items: FAQItem[];
+  layout?: 'accordion' | 'two-col' | 'simple';
+  bgColor?: string;
 }
 
 export interface CTAProps {
@@ -80,11 +86,13 @@ export interface VSLProps {
   subheadline: string;
   videoUrl: string;
   ctaText: string;
+  bgColor?: string;
 }
 
 export interface TestimonialCarouselProps {
   headline: string;
   items: TestimonialItem[];
+  bgColor?: string;
 }
 
 export interface GalleryImage {
@@ -96,6 +104,7 @@ export interface ImageGalleryProps {
   headline: string;
   columns: number | string;
   images: GalleryImage[];
+  bgColor?: string;
 }
 
 export interface OrderBumpProps {
@@ -104,6 +113,8 @@ export interface OrderBumpProps {
   originalPrice: string;
   description: string;
   checkboxLabel: string;
+  style?: 'default' | 'highlighted' | 'minimal';
+  bgColor?: string;
 }
 
 export interface UpsellProps {
@@ -112,6 +123,7 @@ export interface UpsellProps {
   price: string;
   ctaText: string;
   declineText: string;
+  bgColor?: string;
 }
 
 export interface NextStep {
@@ -125,6 +137,7 @@ export interface ThankYouProps {
   subheadline: string;
   nextSteps: NextStep[];
   socialShare: boolean;
+  bgColor?: string;
 }
 
 export interface WebinarProps {
@@ -136,6 +149,7 @@ export interface WebinarProps {
   hostName: string;
   hostBio: string;
   bullets: string[];
+  bgColor?: string;
 }
 
 export interface CheckoutProps {
@@ -143,4 +157,5 @@ export interface CheckoutProps {
   productName: string;
   price: string;
   features: string[];
+  bgColor?: string;
 }

@@ -20,14 +20,16 @@ const sectionWrapperClass = 'w-full overflow-hidden flex flex-col relative';
 export const TestimonialsSection = ({ props }: { props: TestimonialsProps }) => {
   const items: TestimonialItem[] = Array.isArray(props.items) ? props.items : [];
   const isMasonry = props.layout === 'masonry';
+  const isWall = props.layout === 'wall';
+  const bg = props.bgColor || '#ffffff';
 
   return (
-    <div className={`${sectionWrapperClass} py-20 px-6 sm:px-12 bg-white`}>
+    <div className={`${sectionWrapperClass} py-20 px-6 sm:px-12`} style={{ backgroundColor: bg }}>
       <div className="max-w-6xl mx-auto w-full">
         <h2 className="text-3xl md:text-5xl font-bold text-center text-slate-900 mb-16">{props.headline}</h2>
-        <div className={`grid gap-8 ${isMasonry ? 'grid-cols-1 md:grid-cols-3' : 'grid-cols-1 md:grid-cols-2'}`}>
+        <div className={`grid gap-${isWall ? '4' : '8'} ${isMasonry || isWall ? 'grid-cols-1 md:grid-cols-3' : 'grid-cols-1 md:grid-cols-2'}`}>
           {items.map((item, i) => (
-            <div key={i} className="bg-slate-50 border border-slate-100 p-8 shadow-sm hover:shadow-md transition-shadow" style={{ borderRadius: 'var(--builder-radius)' }}>
+            <div key={i} className={`bg-slate-50 border border-slate-100 ${isWall ? 'p-5' : 'p-8'} shadow-sm hover:shadow-md transition-shadow`} style={{ borderRadius: 'var(--builder-radius)' }}>
               <div className="flex gap-1 mb-4">
                 {Array.from({ length: 5 }).map((_, j) => (
                   <svg key={j} className="w-5 h-5 text-amber-400 fill-current" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
@@ -54,42 +56,58 @@ export const TestimonialsSection = ({ props }: { props: TestimonialsProps }) => 
 export const FAQSection = ({ props }: { props: FAQProps }) => {
   const [openIndex, setOpenIndex] = useState<number | null>(0);
   const items: FAQItem[] = Array.isArray(props.items) ? props.items : [];
+  const isTwoCol = props.layout === 'two-col';
+  const isSimple = props.layout === 'simple';
+  const bg = props.bgColor || '#f8fafc';
+
+  const AccordionItem = ({ item, i }: { item: FAQItem; i: number }) => (
+    <div className="bg-white border border-slate-200 overflow-hidden shadow-sm" style={{ borderRadius: 'var(--builder-radius)' }}>
+      {isSimple ? (
+        <div className="p-6">
+          <h4 className="font-semibold text-slate-900 mb-2">{item.question}</h4>
+          <p className="text-slate-600 leading-relaxed">{item.answer}</p>
+        </div>
+      ) : (
+        <>
+          <button
+            className="w-full flex items-center justify-between p-6 text-left hover:bg-slate-50 transition-colors"
+            onClick={() => setOpenIndex(openIndex === i ? null : i)}
+          >
+            <span className="font-semibold text-slate-900 pr-4">{item.question}</span>
+            <svg className={`w-5 h-5 text-indigo-500 shrink-0 transition-transform duration-200 ${openIndex === i ? 'rotate-180' : ''}`} fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+            </svg>
+          </button>
+          {openIndex === i && (
+            <div className="px-6 pb-6 text-slate-600 leading-relaxed border-t border-slate-100 pt-4">{item.answer}</div>
+          )}
+        </>
+      )}
+    </div>
+  );
 
   return (
-    <div className={`${sectionWrapperClass} py-20 px-6 sm:px-12 bg-slate-50`}>
-      <div className="max-w-3xl mx-auto w-full">
+    <div className={`${sectionWrapperClass} py-20 px-6 sm:px-12`} style={{ backgroundColor: bg }}>
+      <div className="max-w-5xl mx-auto w-full">
         <h2 className="text-3xl md:text-4xl font-bold text-center text-slate-900 mb-12">{props.headline}</h2>
-        <div className="space-y-3">
-          {items.map((item, i) => (
-            <div key={i} className="bg-white border border-slate-200 overflow-hidden shadow-sm" style={{ borderRadius: 'var(--builder-radius)' }}>
-              <button
-                className="w-full flex items-center justify-between p-6 text-left hover:bg-slate-50 transition-colors"
-                onClick={() => setOpenIndex(openIndex === i ? null : i)}
-              >
-                <span className="font-semibold text-slate-900 pr-4">{item.question}</span>
-                <svg
-                  className={`w-5 h-5 text-indigo-500 shrink-0 transition-transform duration-200 ${openIndex === i ? 'rotate-180' : ''}`}
-                  fill="none" viewBox="0 0 24 24" stroke="currentColor"
-                >
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                </svg>
-              </button>
-              {openIndex === i && (
-                <div className="px-6 pb-6 text-slate-600 leading-relaxed border-t border-slate-100 pt-4">
-                  {item.answer}
-                </div>
-              )}
-            </div>
-          ))}
-        </div>
+        {isTwoCol ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {items.map((item, i) => <AccordionItem key={i} item={item} i={i} />)}
+          </div>
+        ) : (
+          <div className="max-w-3xl mx-auto space-y-3">
+            {items.map((item, i) => <AccordionItem key={i} item={item} i={i} />)}
+          </div>
+        )}
       </div>
     </div>
   );
 };
 
 export const VSLSection = ({ props }: { props: VSLProps }) => {
+  const bg = props.bgColor || '#0f172a';
   return (
-    <div className={`${sectionWrapperClass} py-20 px-6 sm:px-12 bg-slate-900`}>
+    <div className={`${sectionWrapperClass} py-20 px-6 sm:px-12`} style={{ backgroundColor: bg }}>
       <div className="max-w-4xl mx-auto w-full text-center">
         <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">{props.headline}</h2>
         <p className="text-slate-300 text-lg mb-10">{props.subheadline}</p>
@@ -132,14 +150,15 @@ export const TestimonialCarouselSection = ({ props }: { props: TestimonialCarous
 
   if (items.length === 0) {
     return (
-      <div className={`${sectionWrapperClass} py-16 bg-white text-center text-slate-400`}>No testimonials added.</div>
+      <div className={`${sectionWrapperClass} py-16 text-center text-slate-400`} style={{ backgroundColor: props.bgColor || '#ffffff' }}>No testimonials added.</div>
     );
   }
 
   const item = items[current];
+  const bg = props.bgColor || '#ffffff';
 
   return (
-    <div className={`${sectionWrapperClass} py-20 px-6 bg-white`}>
+    <div className={`${sectionWrapperClass} py-20 px-6`} style={{ backgroundColor: bg }}>
       <div className="max-w-3xl mx-auto text-center">
         <h2 className="text-3xl md:text-4xl font-bold text-slate-900 mb-12">{props.headline}</h2>
 
@@ -186,6 +205,7 @@ export const TestimonialCarouselSection = ({ props }: { props: TestimonialCarous
 export const ImageGallerySection = ({ props }: { props: ImageGalleryProps }) => {
   const images: GalleryImage[] = Array.isArray(props.images) ? props.images : [];
   const cols = Number(props.columns) || 3;
+  const bg = props.bgColor || '#ffffff';
 
   const gridCols: Record<number, string> = {
     2: 'grid-cols-2',
@@ -194,7 +214,7 @@ export const ImageGallerySection = ({ props }: { props: ImageGalleryProps }) => 
   };
 
   return (
-    <div className={`${sectionWrapperClass} py-20 px-6 sm:px-12 bg-white`}>
+    <div className={`${sectionWrapperClass} py-20 px-6 sm:px-12`} style={{ backgroundColor: bg }}>
       <div className="max-w-6xl mx-auto w-full">
         {props.headline && (
           <h2 className="text-3xl md:text-4xl font-bold text-center text-slate-900 mb-12">{props.headline}</h2>
@@ -220,9 +240,10 @@ export const ImageGallerySection = ({ props }: { props: ImageGalleryProps }) => 
 
 export const OrderBumpSection = ({ props }: { props: OrderBumpProps }) => {
   const [checked, setChecked] = useState(false);
+  const bg = props.bgColor || (props.style === 'minimal' ? '#ffffff' : props.style === 'highlighted' ? '#fef3c7' : '#fffbeb');
 
   return (
-    <div className={`${sectionWrapperClass} py-8 px-6 sm:px-12 bg-amber-50`}>
+    <div className={`${sectionWrapperClass} py-8 px-6 sm:px-12`} style={{ backgroundColor: bg }}>
       <div className="max-w-3xl mx-auto w-full">
         <div
           className={`border-2 p-6 cursor-pointer transition-all ${checked ? 'border-indigo-500 bg-indigo-50' : 'border-dashed border-amber-400 bg-white'}`}
@@ -252,8 +273,9 @@ export const OrderBumpSection = ({ props }: { props: OrderBumpProps }) => {
 };
 
 export const UpsellSection = ({ props }: { props: UpsellProps }) => {
+  const bg = props.bgColor || '#0f172a';
   return (
-    <div className={`${sectionWrapperClass} py-24 px-6 sm:px-12 bg-slate-900`}>
+    <div className={`${sectionWrapperClass} py-24 px-6 sm:px-12`} style={{ backgroundColor: bg }}>
       <div className="max-w-3xl mx-auto w-full text-center">
         <div className="inline-flex items-center gap-2 bg-red-500/20 text-red-400 text-xs font-bold uppercase tracking-widest px-4 py-2 rounded-full border border-red-500/30 mb-8">
           <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
@@ -280,9 +302,10 @@ export const UpsellSection = ({ props }: { props: UpsellProps }) => {
 
 export const ThankYouSection = ({ props }: { props: ThankYouProps }) => {
   const nextSteps: NextStep[] = Array.isArray(props.nextSteps) ? props.nextSteps : [];
+  const bg = props.bgColor || '#ffffff';
 
   return (
-    <div className={`${sectionWrapperClass} py-24 px-6 sm:px-12 bg-white`}>
+    <div className={`${sectionWrapperClass} py-24 px-6 sm:px-12`} style={{ backgroundColor: bg }}>
       <div className="max-w-3xl mx-auto w-full text-center">
         <div className="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-8">
           <svg className="w-10 h-10 text-green-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -329,9 +352,10 @@ export const ThankYouSection = ({ props }: { props: ThankYouProps }) => {
 
 export const WebinarSection = ({ props }: { props: WebinarProps }) => {
   const bullets: string[] = Array.isArray(props.bullets) ? props.bullets : [];
+  const bg = props.bgColor || '#0f172a';
 
   return (
-    <div className={`${sectionWrapperClass} py-20 px-6 sm:px-12 bg-slate-900`}>
+    <div className={`${sectionWrapperClass} py-20 px-6 sm:px-12`} style={{ backgroundColor: bg }}>
       <div className="max-w-4xl mx-auto w-full">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
           <div>
