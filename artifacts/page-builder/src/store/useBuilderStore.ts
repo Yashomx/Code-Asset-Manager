@@ -41,6 +41,7 @@ interface BuilderState {
   redo: () => void;
   setIsSaving: (saving: boolean) => void;
   loadState: (state: Partial<BuilderState>) => void;
+  loadStateWithHistory: (state: Partial<BuilderState>) => void;
   addPage: (name: string) => void;
   deletePage: (id: string) => void;
   renamePage: (id: string, name: string) => void;
@@ -338,6 +339,18 @@ export const useBuilderStore = create<BuilderState>((set, get) => ({
 
   setIsSaving: (saving) => set({ isSaving: saving }),
   loadState: (savedState) => set((state) => ({ ...state, ...savedState })),
+
+  loadStateWithHistory: (savedState) => set((state) => {
+    const snapshot = captureSnapshot(state);
+    return {
+      ...state,
+      ...savedState,
+      history: {
+        past: [...state.history.past, snapshot],
+        future: []
+      }
+    };
+  }),
 
   setAppMode: (mode) => set({ appMode: mode }),
 

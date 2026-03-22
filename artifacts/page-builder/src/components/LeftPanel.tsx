@@ -498,7 +498,7 @@ function BlockCard({ type, label }: { type: SectionType; label: string }) {
         type,
         props: merged as unknown as Section['props'],
       };
-      store.loadState({
+      store.loadStateWithHistory({
         pages: store.pages.map(p =>
           p.id === store.activePageId
             ? { ...p, sections: [...p.sections, newSection] }
@@ -667,7 +667,7 @@ function SavedBlocksSection() {
       type: block.section.type,
       props: merged as unknown as Section['props'],
     };
-    store.loadState({
+    store.loadStateWithHistory({
       pages: store.pages.map(p =>
         p.id === store.activePageId
           ? { ...p, sections: [...p.sections, newSection] }

@@ -304,7 +304,7 @@ export function TemplatesModal({ onClose }: { onClose: () => void }) {
 
   const applyTemplate = (template: PageTemplate, mode: 'replace' | 'add') => {
     const sections = buildSections(template);
-    store.loadState({
+    store.loadStateWithHistory({
       pages: store.pages.map(p =>
         p.id === store.activePageId
           ? { ...p, sections: mode === 'replace' ? sections : [...p.sections, ...sections] }
@@ -330,7 +330,7 @@ export function TemplatesModal({ onClose }: { onClose: () => void }) {
     const defaults = JSON.parse(JSON.stringify(SECTION_DEFAULTS[block.section.type] ?? {})) as Record<string, unknown>;
     const merged = { ...defaults, ...block.section.props };
     const newSection: Section = { id: nanoid(), type: block.section.type, props: merged as unknown as Section['props'] };
-    store.loadState({
+    store.loadStateWithHistory({
       pages: store.pages.map(p =>
         p.id === store.activePageId
           ? { ...p, sections: mode === 'replace' ? [newSection] : [...p.sections, newSection] }
