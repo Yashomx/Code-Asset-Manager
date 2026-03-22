@@ -133,8 +133,10 @@ function StepCard({
         />
 
         <div
-          className="relative h-28 flex items-center justify-center overflow-hidden"
+          className="relative h-28 flex items-center justify-center overflow-hidden cursor-pointer"
           style={{ background: color + '0a' }}
+          onPointerDown={(e) => e.stopPropagation()}
+          onClick={(e) => { e.stopPropagation(); onOpen(); }}
         >
           <div className="flex flex-col items-center gap-1.5 opacity-40">
             <div className="w-24 h-2 rounded-full bg-current" style={{ color }} />
