@@ -1,10 +1,16 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useBuilderStore } from '../store/useBuilderStore';
 import type { SectionType, Section, Page } from '../types/builder';
-import { Layers, LayoutTemplate, FileText, Plus, GripVertical, Trash2, Eye, Edit2, Check, X } from 'lucide-react';
+import { SECTION_VARIANTS } from '../lib/sectionDefaults';
+import { SECTION_DEFAULTS } from '../lib/sectionDefaults';
+import { getSavedBlocks, deleteSavedBlock } from './TemplatesModal';
+import type { SavedBlock } from './TemplatesModal';
+import { Layers, LayoutTemplate, FileText, Plus, GripVertical, Trash2, Eye, Edit2, Check, X, Bookmark } from 'lucide-react';
 import { DndContext, closestCenter } from '@dnd-kit/core';
 import { arrayMove, SortableContext, verticalListSortingStrategy, useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
+import { nanoid } from 'nanoid';
+import { toast } from 'sonner';
 
 const BLOCKS: { category: string, items: { type: SectionType, label: string }[] }[] = [
   { category: 'Hero & Video', items: [
@@ -32,6 +38,70 @@ const BLOCKS: { category: string, items: { type: SectionType, label: string }[] 
   ]},
 ];
 
+function BlockCard({ type, label }: { type: SectionType; label: string }) {
+  const store = useBuilderStore();
+  const [hovered, setHovered] = useState(false);
+  const variants = SECTION_VARIANTS[type] ?? null;
+
+  const addWithVariant = (e: React.MouseEvent, variantProps?: Record<string, unknown>) => {
+    e.stopPropagation();
+    if (variantProps) {
+      const defaults = JSON.parse(JSON.stringify(SECTION_DEFAULTS[type] ?? {})) as Record<string, unknown>;
+      const merged = { ...defaults, ...variantProps };
+      const newSection: Section = {
+        id: nanoid(),
+        type,
+        props: merged as unknown as Section['props'],
+      };
+      store.loadState({
+        pages: store.pages.map(p =>
+          p.id === store.activePageId
+            ? { ...p, sections: [...p.sections, newSection] }
+            : p
+        ),
+      });
+    } else {
+      store.addSection(type);
+    }
+  };
+
+  return (
+    <div
+      className="relative"
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+    >
+      <button
+        onClick={(e) => addWithVariant(e)}
+        className={`w-full p-3 bg-slate-800/50 hover:bg-slate-800 border border-slate-700/50 hover:border-indigo-500/30 rounded-xl flex flex-col items-center justify-center text-center gap-2 transition-all ${
+          hovered && variants ? 'hover:scale-[1.01] rounded-b-none border-b-0' : 'hover:scale-[1.02]'
+        }`}
+      >
+        <div className="w-8 h-8 rounded bg-slate-700 flex items-center justify-center text-slate-400">
+          <Plus size={16} />
+        </div>
+        <span className="text-[10px] leading-tight text-slate-300 font-medium">{label}</span>
+      </button>
+
+      {/* Variant pills on hover */}
+      {hovered && variants && variants.length > 0 && (
+        <div className="bg-slate-800 border border-slate-700/50 border-t border-t-slate-700 rounded-b-xl p-1.5 grid grid-cols-2 gap-1">
+          {variants.slice(0, 4).map(v => (
+            <button
+              key={v.id}
+              onClick={(e) => addWithVariant(e, v.props)}
+              className="px-1.5 py-1 text-[9px] font-semibold text-slate-400 hover:text-indigo-300 bg-slate-700/50 hover:bg-indigo-600/20 hover:border-indigo-500/30 border border-slate-600/30 rounded-md truncate transition-all"
+              title={v.description}
+            >
+              {v.label}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 function SortableLayerItem({ section, index }: { section: Section, index: number }) {
   const { attributes, listeners, setNodeRef, transform, transition } = useSortable({ id: section.id });
   const selectSection = useBuilderStore(s => s.selectSection);
@@ -39,7 +109,6 @@ function SortableLayerItem({ section, index }: { section: Section, index: number
   const removeSection = useBuilderStore(s => s.removeSection);
 
   const style = { transform: CSS.Transform.toString(transform), transition };
-
   const typeLabel = section.type.replace(/_/g, ' ').replace(/\b\w/g, (c: string) => c.toUpperCase());
 
   return (
@@ -118,6 +187,79 @@ function PageItem({ page, isActive }: { page: Page, isActive: boolean }) {
   );
 }
 
+function SavedBlocksSection() {
+  const store = useBuilderStore();
+  const [savedBlocks, setSavedBlocks] = useState<SavedBlock[]>([]);
+
+  useEffect(() => {
+    setSavedBlocks(getSavedBlocks());
+
+    const refresh = () => setSavedBlocks(getSavedBlocks());
+    window.addEventListener('storage', refresh);
+    window.addEventListener('savedBlocksChanged', refresh);
+    return () => {
+      window.removeEventListener('storage', refresh);
+      window.removeEventListener('savedBlocksChanged', refresh);
+    };
+  }, []);
+
+  const addSavedBlock = (block: SavedBlock) => {
+    const defaults = JSON.parse(JSON.stringify(SECTION_DEFAULTS[block.section.type] ?? {})) as Record<string, unknown>;
+    const merged = { ...defaults, ...block.section.props };
+    const newSection: Section = {
+      id: nanoid(),
+      type: block.section.type,
+      props: merged as unknown as Section['props'],
+    };
+    store.loadState({
+      pages: store.pages.map(p =>
+        p.id === store.activePageId
+          ? { ...p, sections: [...p.sections, newSection] }
+          : p
+      ),
+    });
+    toast.success(`"${block.name}" added to page`);
+  };
+
+  const handleDelete = (id: string, e: React.MouseEvent) => {
+    e.stopPropagation();
+    deleteSavedBlock(id);
+    setSavedBlocks(getSavedBlocks());
+  };
+
+  if (savedBlocks.length === 0) return null;
+
+  return (
+    <div>
+      <div className="flex items-center gap-2 mb-3">
+        <Bookmark size={12} className="text-indigo-400" />
+        <h4 className="text-xs font-bold text-slate-500 uppercase tracking-wider">Saved Blocks</h4>
+        <span className="text-[9px] bg-indigo-600/20 text-indigo-300 px-1.5 py-0.5 rounded-full font-bold ml-auto">{savedBlocks.length}</span>
+      </div>
+      <div className="grid grid-cols-2 gap-2">
+        {savedBlocks.map(block => (
+          <div
+            key={block.id}
+            className="group relative p-2.5 bg-slate-800/50 hover:bg-slate-800 border border-slate-700/50 hover:border-indigo-500/30 rounded-xl flex flex-col items-center justify-center text-center gap-1.5 transition-all cursor-pointer"
+            onClick={() => addSavedBlock(block)}
+          >
+            <div className="w-7 h-7 rounded bg-indigo-600/20 flex items-center justify-center text-indigo-400">
+              <Bookmark size={12} />
+            </div>
+            <span className="text-[9px] leading-tight text-slate-300 font-medium line-clamp-2">{block.name}</span>
+            <button
+              onClick={(e) => handleDelete(block.id, e)}
+              className="absolute top-1 right-1 p-0.5 text-slate-600 hover:text-red-400 opacity-0 group-hover:opacity-100 transition-opacity"
+            >
+              <X size={10} />
+            </button>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export function LeftPanel() {
   const [activeTab, setActiveTab] = useState<'blocks' | 'layers' | 'pages'>('blocks');
   const store = useBuilderStore();
@@ -160,20 +302,12 @@ export function LeftPanel() {
                 <h4 className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-3">{cat.category}</h4>
                 <div className="grid grid-cols-2 gap-2">
                   {cat.items.map(item => (
-                    <button
-                      key={item.type}
-                      onClick={() => store.addSection(item.type)}
-                      className="p-3 bg-slate-800/50 hover:bg-slate-800 border border-slate-700/50 hover:border-indigo-500/30 rounded-xl flex flex-col items-center justify-center text-center gap-2 transition-all hover:scale-[1.02]"
-                    >
-                      <div className="w-8 h-8 rounded bg-slate-700 flex items-center justify-center text-slate-400">
-                        <Plus size={16} />
-                      </div>
-                      <span className="text-[10px] leading-tight text-slate-300 font-medium">{item.label}</span>
-                    </button>
+                    <BlockCard key={item.type} type={item.type} label={item.label} />
                   ))}
                 </div>
               </div>
             ))}
+            <SavedBlocksSection key="saved-blocks" />
           </div>
         )}
 
