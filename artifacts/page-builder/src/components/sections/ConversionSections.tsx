@@ -4,8 +4,13 @@ import type { CTAProps, CountdownProps, CheckoutProps } from '../../types/sectio
 const sectionWrapperClass = 'w-full overflow-hidden flex flex-col relative';
 
 export const CTASection = ({ props }: { props: CTAProps }) => {
+  const bgValue = props.bgColor || 'var(--builder-primary)';
+  const isGradient = bgValue.startsWith('linear-gradient') || bgValue.startsWith('radial-gradient');
+  const bgStyle = isGradient
+    ? { backgroundImage: bgValue }
+    : { backgroundColor: bgValue };
   return (
-    <div className={`${sectionWrapperClass} py-20 px-6 sm:px-12`} style={{ backgroundColor: props.bgColor || 'var(--builder-primary)' }}>
+    <div className={`${sectionWrapperClass} py-20 px-6 sm:px-12`} style={bgStyle}>
       <div className="max-w-4xl mx-auto text-center flex flex-col items-center">
         <h2 className="text-3xl md:text-5xl font-bold text-white mb-6">{props.headline}</h2>
         <p className="text-xl text-white/80 mb-10">{props.subheadline}</p>
