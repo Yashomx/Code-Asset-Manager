@@ -97,7 +97,7 @@ export function SectionWrapper({ section, index, totalSections }: Props) {
   const handleSaveConfirm = (e?: React.MouseEvent | React.KeyboardEvent) => {
     e?.stopPropagation();
     const name = savingName.trim() || section.type;
-    saveBlock({
+    const ok = saveBlock({
       id: nanoid(),
       name,
       savedAt: new Date().toISOString(),
@@ -108,7 +108,11 @@ export function SectionWrapper({ section, index, totalSections }: Props) {
     });
     setShowSaveInput(false);
     setSavingName('');
-    toast.success('Block saved!', { description: `"${name}" saved to My Saved in Template Library.` });
+    if (ok) {
+      toast.success('Block saved!', { description: `"${name}" saved to My Saved in Template Library.` });
+    } else {
+      toast.error('Could not save block', { description: 'Storage may be full or unavailable.' });
+    }
   };
 
   const handleSaveKeyDown = (e: React.KeyboardEvent) => {

@@ -18,14 +18,24 @@ export function getSavedBlocks(): SavedBlock[] {
   }
 }
 
-export function saveBlock(block: SavedBlock): void {
-  const current = getSavedBlocks();
-  localStorage.setItem(SAVED_BLOCKS_KEY, JSON.stringify([...current, block]));
-  window.dispatchEvent(new CustomEvent('savedBlocksChanged'));
+export function saveBlock(block: SavedBlock): boolean {
+  try {
+    const current = getSavedBlocks();
+    localStorage.setItem(SAVED_BLOCKS_KEY, JSON.stringify([...current, block]));
+    window.dispatchEvent(new CustomEvent('savedBlocksChanged'));
+    return true;
+  } catch {
+    return false;
+  }
 }
 
-export function deleteSavedBlock(id: string): void {
-  const current = getSavedBlocks();
-  localStorage.setItem(SAVED_BLOCKS_KEY, JSON.stringify(current.filter(b => b.id !== id)));
-  window.dispatchEvent(new CustomEvent('savedBlocksChanged'));
+export function deleteSavedBlock(id: string): boolean {
+  try {
+    const current = getSavedBlocks();
+    localStorage.setItem(SAVED_BLOCKS_KEY, JSON.stringify(current.filter(b => b.id !== id)));
+    window.dispatchEvent(new CustomEvent('savedBlocksChanged'));
+    return true;
+  } catch {
+    return false;
+  }
 }

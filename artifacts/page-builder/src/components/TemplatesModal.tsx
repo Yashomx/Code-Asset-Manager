@@ -353,8 +353,12 @@ export function TemplatesModal({ onClose }: { onClose: () => void }) {
 
   const handleDeleteSaved = (id: string, e: React.MouseEvent) => {
     e.stopPropagation();
-    deleteSavedBlock(id);
-    toast.success('Block deleted');
+    const ok = deleteSavedBlock(id);
+    if (ok) {
+      toast.success('Block deleted');
+    } else {
+      toast.error('Could not delete block', { description: 'Storage may be unavailable.' });
+    }
   };
 
   return (
