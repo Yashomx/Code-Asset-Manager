@@ -1,4 +1,4 @@
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useRef } from 'react';
 import { useBuilderStore } from '../../store/useBuilderStore';
 import {
   FunnelStepType,
@@ -370,7 +370,7 @@ function AIGenerateModal({ funnelId, onClose }: AIGenerateModalProps) {
               completedSteps: [...prev.completedSteps, event.name as string],
             }));
           } else if (event.type === 'done') {
-            store.addFunnelStepPages(funnelId, collectedSteps);
+            store.addFunnelStepPages(funnelId, collectedSteps, true);
             setGenState(prev => ({ ...prev, status: 'done' }));
             toast.success('Funnel generated!', { description: `${collectedSteps.length} pages created with AI copy.` });
           } else if (event.type === 'error') {
@@ -711,10 +711,15 @@ export function FunnelView() {
   const [newName, setNewName] = useState('');
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editingName, setEditingName] = useState('');
+  const escapedRef = useRef(false);
 
   const activeFunnel = store.funnels.find(f => f.id === store.activeFunnelId);
 
   const handleCreate = () => {
+    if (escapedRef.current) {
+      escapedRef.current = false;
+      return;
+    }
     const name = newName.trim() || 'My Funnel';
     store.createFunnel(name);
     setNewName('');
@@ -755,7 +760,10 @@ export function FunnelView() {
                   value={editingName}
                   onChange={(e) => setEditingName(e.target.value)}
                   onBlur={() => {
-                    if (editingName.trim()) store.renameFunnel(funnel.id, editingName.trim());
+                    if (!escapedRef.current && editingName.trim()) {
+                      store.renameFunnel(funnel.id, editingName.trim());
+                    }
+                    escapedRef.current = false;
                     setEditingId(null);
                   }}
                   onKeyDown={(e) => {
@@ -763,7 +771,10 @@ export function FunnelView() {
                       if (editingName.trim()) store.renameFunnel(funnel.id, editingName.trim());
                       setEditingId(null);
                     }
-                    if (e.key === 'Escape') setEditingId(null);
+                    if (e.key === 'Escape') {
+                      escapedRef.current = true;
+                      setEditingId(null);
+                    }
                   }}
                   onClick={(e) => e.stopPropagation()}
                   className="flex-1 bg-slate-800 text-slate-200 text-xs rounded px-1 py-0.5 focus:outline-none border border-indigo-500"
@@ -797,7 +808,11 @@ export function FunnelView() {
                 placeholder="Funnel name..."
                 onKeyDown={(e) => {
                   if (e.key === 'Enter') handleCreate();
-                  if (e.key === 'Escape') setIsCreating(false);
+                  if (e.key === 'Escape') {
+                    escapedRef.current = true;
+                    setIsCreating(false);
+                    setNewName('');
+                  }
                 }}
                 onBlur={handleCreate}
                 className="w-full bg-slate-800 border border-indigo-500 rounded-lg text-xs text-slate-200 px-3 py-2 focus:outline-none"

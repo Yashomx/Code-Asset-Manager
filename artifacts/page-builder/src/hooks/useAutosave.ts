@@ -19,12 +19,15 @@ export function useAutosave() {
       pages: store.pages,
       activePageId: store.activePageId,
       globalTokens: store.globalTokens,
-      pageTitle: store.pageTitle
+      pageTitle: store.pageTitle,
+      funnels: store.funnels,
+      activeFunnelId: store.activeFunnelId,
+      appMode: store.appMode,
     };
     localStorage.setItem(AUTOSAVE_KEY, JSON.stringify(stateToSave));
     dirtyRef.current = false;
     store.setIsSaving(false);
-  }, [store.pages, store.activePageId, store.globalTokens, store.pageTitle]);
+  }, [store.pages, store.activePageId, store.globalTokens, store.pageTitle, store.funnels, store.activeFunnelId, store.appMode]);
 
   useEffect(() => {
     const saved = localStorage.getItem(AUTOSAVE_KEY);
@@ -80,7 +83,7 @@ export function useAutosave() {
     return () => {
       if (debounceTimerRef.current) clearTimeout(debounceTimerRef.current);
     };
-  }, [store.pages, store.globalTokens, store.pageTitle, store.activePageId]);
+  }, [store.pages, store.globalTokens, store.pageTitle, store.activePageId, store.funnels, store.activeFunnelId, store.appMode]);
 
   useEffect(() => {
     const handleBeforeUnload = () => {

@@ -56,7 +56,7 @@ interface BuilderState {
   reorderFunnelSteps: (funnelId: string, fromIndex: number, toIndex: number) => void;
   openFunnelStep: (funnelId: string, stepId: string) => void;
   updateFunnelStep: (funnelId: string, stepId: string, changes: Partial<Pick<FunnelStep, 'name' | 'conversionRate'>>) => void;
-  addFunnelStepPages: (funnelId: string, steps: Array<{ type: FunnelStepType; name: string; sections: Section[] }>) => void;
+  addFunnelStepPages: (funnelId: string, steps: Array<{ type: FunnelStepType; name: string; sections: Section[] }>, replace?: boolean) => void;
 }
 
 const DEFAULT_TOKENS: GlobalTokens = {
@@ -474,10 +474,12 @@ export const useBuilderStore = create<BuilderState>((set, get) => ({
     });
   },
 
-  addFunnelStepPages: (funnelId, stepDefs) => {
+  addFunnelStepPages: (funnelId, stepDefs, replace = false) => {
     set((state) => {
       const funnel = state.funnels.find(f => f.id === funnelId);
       if (!funnel) return state;
+
+      const removedPageIds = replace ? new Set(funnel.steps.map(s => s.pageId)) : new Set<string>();
 
       const newPages: Page[] = [];
       const newSteps: FunnelStep[] = [];
@@ -495,10 +497,14 @@ export const useBuilderStore = create<BuilderState>((set, get) => ({
         });
       }
 
+      const basePages = replace
+        ? state.pages.filter(p => !removedPageIds.has(p.id))
+        : state.pages;
+
       return {
-        pages: [...state.pages, ...newPages],
+        pages: [...basePages, ...newPages],
         funnels: state.funnels.map(f =>
-          f.id === funnelId ? { ...f, steps: [...f.steps, ...newSteps] } : f
+          f.id === funnelId ? { ...f, steps: replace ? newSteps : [...f.steps, ...newSteps] } : f
         ),
       };
     });
