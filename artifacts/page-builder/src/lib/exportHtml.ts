@@ -3,7 +3,7 @@ import type { FeatureItem, TestimonialItem, PricingPlan, FAQItem, GalleryImage, 
 
 function renderSectionHtml(type: string, props: SectionProps): string {
   const radius = 'var(--builder-radius)';
-  const p = props as Record<string, unknown>;
+  const p = props as unknown as Record<string, unknown>;
 
   switch (type) {
     case 'hero': {

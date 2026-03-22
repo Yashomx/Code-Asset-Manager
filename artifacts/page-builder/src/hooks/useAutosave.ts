@@ -1,14 +1,30 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useCallback } from 'react';
 import { useBuilderStore } from '../store/useBuilderStore';
 import { toast } from 'sonner';
 
 const AUTOSAVE_KEY = 'page-builder-state';
-const AUTOSAVE_INTERVAL_MS = 30_000;
+const DEBOUNCE_DELAY_MS = 2_000;
+const MAX_INTERVAL_MS = 30_000;
 
 export function useAutosave() {
   const store = useBuilderStore();
   const isInitialMount = useRef(true);
+  const debounceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const maxIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const dirtyRef = useRef(false);
+
+  const persist = useCallback(() => {
+    if (!dirtyRef.current) return;
+    const stateToSave = {
+      pages: store.pages,
+      activePageId: store.activePageId,
+      globalTokens: store.globalTokens,
+      pageTitle: store.pageTitle
+    };
+    localStorage.setItem(AUTOSAVE_KEY, JSON.stringify(stateToSave));
+    dirtyRef.current = false;
+    store.setIsSaving(false);
+  }, [store.pages, store.activePageId, store.globalTokens, store.pageTitle]);
 
   useEffect(() => {
     const saved = localStorage.getItem(AUTOSAVE_KEY);
@@ -37,6 +53,14 @@ export function useAutosave() {
         console.error('Failed to parse saved state', e);
       }
     }
+
+    maxIntervalRef.current = setInterval(() => {
+      persist();
+    }, MAX_INTERVAL_MS);
+
+    return () => {
+      if (maxIntervalRef.current) clearInterval(maxIntervalRef.current);
+    };
   }, []);
 
   useEffect(() => {
@@ -44,36 +68,25 @@ export function useAutosave() {
       isInitialMount.current = false;
       return;
     }
+
     dirtyRef.current = true;
     store.setIsSaving(true);
-  }, [store.pages, store.globalTokens, store.pageTitle, store.activePageId]);
 
-  useEffect(() => {
-    const interval = setInterval(() => {
-      if (!dirtyRef.current) return;
+    if (debounceTimerRef.current) clearTimeout(debounceTimerRef.current);
+    debounceTimerRef.current = setTimeout(() => {
       persist();
-    }, AUTOSAVE_INTERVAL_MS);
+    }, DEBOUNCE_DELAY_MS);
 
-    return () => clearInterval(interval);
+    return () => {
+      if (debounceTimerRef.current) clearTimeout(debounceTimerRef.current);
+    };
   }, [store.pages, store.globalTokens, store.pageTitle, store.activePageId]);
 
   useEffect(() => {
     const handleBeforeUnload = () => {
-      if (dirtyRef.current) persist();
+      persist();
     };
     window.addEventListener('beforeunload', handleBeforeUnload);
     return () => window.removeEventListener('beforeunload', handleBeforeUnload);
-  }, [store.pages, store.globalTokens, store.pageTitle, store.activePageId]);
-
-  function persist() {
-    const stateToSave = {
-      pages: store.pages,
-      activePageId: store.activePageId,
-      globalTokens: store.globalTokens,
-      pageTitle: store.pageTitle
-    };
-    localStorage.setItem(AUTOSAVE_KEY, JSON.stringify(stateToSave));
-    dirtyRef.current = false;
-    store.setIsSaving(false);
-  }
+  }, [persist]);
 }

@@ -125,14 +125,20 @@ export const useBuilderStore = create<BuilderState>((set, get) => ({
       const activePage = state.pages.find(p => p.id === state.activePageId);
       if (!activePage) return state;
 
-      const newSections = activePage.sections.map(s =>
-        s.id === id ? { ...s, props: { ...s.props, ...props } } : s
+      const newSections: Section[] = activePage.sections.map(s =>
+        s.id === id
+          ? { ...s, props: { ...(s.props as object), ...(props as object) } as SectionProps }
+          : s
       );
 
       return {
         pages: state.pages.map(p =>
           p.id === state.activePageId ? { ...p, sections: newSections } : p
-        )
+        ),
+        history: {
+          past: [...state.history.past, activePage.sections],
+          future: []
+        }
       };
     });
   },

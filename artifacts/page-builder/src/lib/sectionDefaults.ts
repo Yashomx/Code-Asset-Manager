@@ -1,6 +1,17 @@
-import type { SectionType, SectionSchemaField, SectionProps } from '../types/builder';
+import type { SectionType, SectionSchemaField } from '../types/builder';
+import type {
+  HeroProps, FeaturesProps, PricingProps, TestimonialsProps, FAQProps, CTAProps,
+  CountdownProps, VSLProps, TestimonialCarouselProps, ImageGalleryProps,
+  OrderBumpProps, UpsellProps, ThankYouProps, WebinarProps, CheckoutProps,
+} from '../types/sectionProps';
 
-export const SECTION_DEFAULTS: Record<SectionType, SectionProps> = {
+export const SECTION_DEFAULTS: {
+  hero: HeroProps; features: FeaturesProps; pricing: PricingProps;
+  testimonials: TestimonialsProps; faq: FAQProps; cta: CTAProps;
+  countdown: CountdownProps; vsl: VSLProps; testimonial_carousel: TestimonialCarouselProps;
+  image_gallery: ImageGalleryProps; order_bump: OrderBumpProps; upsell: UpsellProps;
+  thank_you: ThankYouProps; webinar: WebinarProps; checkout: CheckoutProps;
+} = {
   hero: {
     headline: "Turn Your Expertise Into a Thriving Online Business",
     subheadline: "Join 50,000+ entrepreneurs who've used our platform to build 6-figure funnels — no tech skills required.",
@@ -49,7 +60,6 @@ export const SECTION_DEFAULTS: Record<SectionType, SectionProps> = {
     subheadline: "Join today and get access to all our premium templates.",
     ctaText: "Get Started Now",
     ctaUrl: "#",
-    layout: "centered",
     bgColor: "var(--builder-primary)"
   },
   countdown: {

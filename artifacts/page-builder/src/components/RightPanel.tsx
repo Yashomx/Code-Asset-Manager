@@ -310,8 +310,8 @@ export function RightPanel() {
                 <label className="block text-xs font-medium text-slate-400 mb-2">{field.label}</label>
                 {renderField(
                   field,
-                  selectedSection.props[field.key] as FieldValue,
-                  (val) => store.updateSection(selectedSection.id, { [field.key]: val })
+                  (selectedSection.props as unknown as Record<string, FieldValue>)[field.key],
+                  (val) => store.updateSection(selectedSection.id, { [field.key]: val } as Parameters<typeof store.updateSection>[1])
                 )}
               </div>
             ))}

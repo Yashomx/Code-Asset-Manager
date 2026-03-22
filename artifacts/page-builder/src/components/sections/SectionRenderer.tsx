@@ -50,7 +50,7 @@ export const SectionRenderer = ({ section }: { section: Section }) => {
     case 'webinar': return <WebinarSection props={section.props as WebinarProps} />;
     default: return (
       <div className="w-full py-16 px-8 bg-slate-800 border border-dashed border-slate-600 text-center text-slate-400">
-        <h3 className="text-xl font-semibold mb-2">{section.type.toUpperCase()} SECTION</h3>
+        <h3 className="text-xl font-semibold mb-2">{(section as Section).type.toUpperCase()} SECTION</h3>
         <p>Configure this section in the right panel.</p>
       </div>
     );

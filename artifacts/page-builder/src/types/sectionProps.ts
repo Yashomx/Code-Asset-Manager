@@ -7,8 +7,8 @@ export interface HeroProps {
   backgroundType: 'solid' | 'image' | 'video';
   bgColor: string;
   bgImage: string;
-  bgVideoUrl: string;
-  heroVideoUrl: string;
+  bgVideoUrl?: string;
+  heroVideoUrl?: string;
   overlayOpacity: number;
 }
 
