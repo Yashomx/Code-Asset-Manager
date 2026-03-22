@@ -1,7 +1,8 @@
 import { create } from 'zustand';
 import { nanoid } from 'nanoid';
-import { Page, Section, GlobalTokens, PreviewMode, SectionType, SectionProps } from '../types/builder';
+import { Page, Section, GlobalTokens, PreviewMode, SectionType, SectionProps, Funnel, FunnelStep, FunnelStepType, FUNNEL_STEP_LABELS } from '../types/builder';
 import { SECTION_DEFAULTS } from '../lib/sectionDefaults';
+import { FUNNEL_STEP_TEMPLATES } from '../lib/funnelTemplates';
 
 interface HistorySnapshot {
   pages: Page[];
@@ -23,6 +24,10 @@ interface BuilderState {
   };
   isSaving: boolean;
 
+  funnels: Funnel[];
+  activeFunnelId: string | null;
+  appMode: 'builder' | 'funnels';
+
   addSection: (type: SectionType, index?: number) => void;
   duplicateSection: (id: string) => void;
   updateSection: (id: string, props: Partial<SectionProps>) => void;
@@ -40,6 +45,18 @@ interface BuilderState {
   deletePage: (id: string) => void;
   renamePage: (id: string, name: string) => void;
   setActivePage: (id: string) => void;
+
+  setAppMode: (mode: 'builder' | 'funnels') => void;
+  createFunnel: (name: string) => string;
+  deleteFunnel: (id: string) => void;
+  renameFunnel: (id: string, name: string) => void;
+  setActiveFunnel: (id: string) => void;
+  addFunnelStep: (funnelId: string, type: FunnelStepType, afterIndex?: number) => void;
+  removeFunnelStep: (funnelId: string, stepId: string) => void;
+  reorderFunnelSteps: (funnelId: string, fromIndex: number, toIndex: number) => void;
+  openFunnelStep: (funnelId: string, stepId: string) => void;
+  updateFunnelStep: (funnelId: string, stepId: string, changes: Partial<Pick<FunnelStep, 'name' | 'conversionRate'>>) => void;
+  addFunnelStepPages: (funnelId: string, steps: Array<{ type: FunnelStepType; name: string; sections: Section[] }>) => void;
 }
 
 const DEFAULT_TOKENS: GlobalTokens = {
@@ -73,6 +90,10 @@ export const useBuilderStore = create<BuilderState>((set, get) => ({
   globalTokens: DEFAULT_TOKENS,
   history: { past: [], future: [] },
   isSaving: false,
+
+  funnels: [],
+  activeFunnelId: null,
+  appMode: 'builder',
 
   addSection: (type, index) => {
     set((state) => {
@@ -316,5 +337,170 @@ export const useBuilderStore = create<BuilderState>((set, get) => ({
   }),
 
   setIsSaving: (saving) => set({ isSaving: saving }),
-  loadState: (savedState) => set((state) => ({ ...state, ...savedState }))
+  loadState: (savedState) => set((state) => ({ ...state, ...savedState })),
+
+  setAppMode: (mode) => set({ appMode: mode }),
+
+  createFunnel: (name) => {
+    const id = nanoid();
+    const funnel: Funnel = { id, name, steps: [], createdAt: Date.now() };
+    set((state) => ({
+      funnels: [...state.funnels, funnel],
+      activeFunnelId: id,
+    }));
+    return id;
+  },
+
+  deleteFunnel: (id) => {
+    set((state) => {
+      const newFunnels = state.funnels.filter(f => f.id !== id);
+      return {
+        funnels: newFunnels,
+        activeFunnelId: state.activeFunnelId === id
+          ? (newFunnels[0]?.id ?? null)
+          : state.activeFunnelId,
+      };
+    });
+  },
+
+  renameFunnel: (id, name) => {
+    set((state) => ({
+      funnels: state.funnels.map(f => f.id === id ? { ...f, name } : f),
+    }));
+  },
+
+  setActiveFunnel: (id) => set({ activeFunnelId: id }),
+
+  addFunnelStep: (funnelId, type, afterIndex) => {
+    set((state) => {
+      const funnel = state.funnels.find(f => f.id === funnelId);
+      if (!funnel) return state;
+
+      const pageId = nanoid();
+      const stepId = nanoid();
+
+      const sectionTypes = FUNNEL_STEP_TEMPLATES[type] || [];
+      const sections: Section[] = sectionTypes.map(sType => ({
+        id: nanoid(),
+        type: sType,
+        props: JSON.parse(JSON.stringify(SECTION_DEFAULTS[sType])),
+      }));
+
+      const newPage: Page = { id: pageId, name: FUNNEL_STEP_LABELS[type], sections };
+      const newStep: FunnelStep = {
+        id: stepId,
+        type,
+        name: FUNNEL_STEP_LABELS[type],
+        pageId,
+        conversionRate: Math.floor(Math.random() * 30) + 20,
+      };
+
+      const newSteps = [...funnel.steps];
+      if (afterIndex !== undefined) {
+        newSteps.splice(afterIndex + 1, 0, newStep);
+      } else {
+        newSteps.push(newStep);
+      }
+
+      return {
+        pages: [...state.pages, newPage],
+        funnels: state.funnels.map(f =>
+          f.id === funnelId ? { ...f, steps: newSteps } : f
+        ),
+      };
+    });
+  },
+
+  removeFunnelStep: (funnelId, stepId) => {
+    set((state) => {
+      const funnel = state.funnels.find(f => f.id === funnelId);
+      if (!funnel) return state;
+
+      const step = funnel.steps.find(s => s.id === stepId);
+      return {
+        funnels: state.funnels.map(f =>
+          f.id === funnelId ? { ...f, steps: f.steps.filter(s => s.id !== stepId) } : f
+        ),
+        pages: step ? state.pages.filter(p => p.id !== step.pageId) : state.pages,
+      };
+    });
+  },
+
+  reorderFunnelSteps: (funnelId, fromIndex, toIndex) => {
+    set((state) => {
+      const funnel = state.funnels.find(f => f.id === funnelId);
+      if (!funnel) return state;
+
+      const newSteps = [...funnel.steps];
+      const [moved] = newSteps.splice(fromIndex, 1);
+      newSteps.splice(toIndex, 0, moved);
+
+      return {
+        funnels: state.funnels.map(f =>
+          f.id === funnelId ? { ...f, steps: newSteps } : f
+        ),
+      };
+    });
+  },
+
+  openFunnelStep: (funnelId, stepId) => {
+    const state = get();
+    const funnel = state.funnels.find(f => f.id === funnelId);
+    if (!funnel) return;
+    const step = funnel.steps.find(s => s.id === stepId);
+    if (!step) return;
+    set({ activePageId: step.pageId, appMode: 'builder', selectedSectionId: null });
+  },
+
+  updateFunnelStep: (funnelId, stepId, changes) => {
+    set((state) => {
+      const funnel = state.funnels.find(f => f.id === funnelId);
+      if (!funnel) return state;
+      const step = funnel.steps.find(s => s.id === stepId);
+      if (!step) return state;
+
+      const updatedPages = changes.name
+        ? state.pages.map(p => p.id === step.pageId ? { ...p, name: changes.name! } : p)
+        : state.pages;
+
+      return {
+        pages: updatedPages,
+        funnels: state.funnels.map(f =>
+          f.id === funnelId
+            ? { ...f, steps: f.steps.map(s => s.id === stepId ? { ...s, ...changes } : s) }
+            : f
+        ),
+      };
+    });
+  },
+
+  addFunnelStepPages: (funnelId, stepDefs) => {
+    set((state) => {
+      const funnel = state.funnels.find(f => f.id === funnelId);
+      if (!funnel) return state;
+
+      const newPages: Page[] = [];
+      const newSteps: FunnelStep[] = [];
+
+      for (const def of stepDefs) {
+        const pageId = nanoid();
+        const stepId = nanoid();
+        newPages.push({ id: pageId, name: def.name, sections: def.sections });
+        newSteps.push({
+          id: stepId,
+          type: def.type,
+          name: def.name,
+          pageId,
+          conversionRate: Math.floor(Math.random() * 30) + 20,
+        });
+      }
+
+      return {
+        pages: [...state.pages, ...newPages],
+        funnels: state.funnels.map(f =>
+          f.id === funnelId ? { ...f, steps: [...f.steps, ...newSteps] } : f
+        ),
+      };
+    });
+  },
 }));

@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useBuilderStore } from '../store/useBuilderStore';
 import { exportPageAsHtml } from '../lib/exportHtml';
 import type { SectionType } from '../types/builder';
-import { Undo2, Redo2, Monitor, Tablet, Smartphone, Download, Globe, LayoutTemplate, Check, X } from 'lucide-react';
+import { Undo2, Redo2, Monitor, Tablet, Smartphone, Download, Globe, LayoutTemplate, Check, X, GitFork, FileEdit } from 'lucide-react';
 import { toast } from 'sonner';
 
 function TemplatesModal({ onClose }: { onClose: () => void }) {
@@ -136,6 +136,7 @@ export function Toolbar() {
   const activePage = store.pages.find(p => p.id === store.activePageId);
   const [showTemplates, setShowTemplates] = useState(false);
   const [showPublish, setShowPublish] = useState(false);
+  const isFunnelMode = store.appMode === 'funnels';
 
   const handleExport = () => {
     if (!activePage) return;
@@ -155,85 +156,127 @@ export function Toolbar() {
   return (
     <>
       <div className="h-14 bg-slate-950 border-b border-slate-800 flex items-center justify-between px-4 shrink-0 z-50">
-        <div className="flex items-center gap-4 w-1/3">
+        <div className="flex items-center gap-3 w-1/3">
           <div className="w-8 h-8 bg-indigo-600 rounded flex items-center justify-center text-white font-bold tracking-tighter shrink-0">
             CF
           </div>
-          <input
-            type="text"
-            value={store.pageTitle}
-            onChange={(e) => store.setPageTitle(e.target.value)}
-            className="bg-transparent text-slate-200 font-medium text-sm focus:outline-none focus:ring-1 focus:ring-indigo-500 px-2 py-1 rounded hover:bg-slate-900 w-48 transition-colors"
-          />
-          {store.isSaving ? (
-            <span className="text-[10px] text-slate-500 font-medium tracking-wide whitespace-nowrap">SAVING...</span>
-          ) : (
-            <span className="text-[10px] text-emerald-500 font-medium tracking-wide flex items-center gap-1 whitespace-nowrap">
-              <Check size={10} /> SAVED
-            </span>
+
+          <div className="flex items-center bg-slate-900 p-0.5 rounded-lg border border-slate-800">
+            <button
+              onClick={() => store.setAppMode('builder')}
+              className={`px-2.5 py-1.5 rounded text-xs font-semibold flex items-center gap-1.5 transition-all ${
+                !isFunnelMode
+                  ? 'bg-slate-700 text-white'
+                  : 'text-slate-500 hover:text-slate-300'
+              }`}
+            >
+              <FileEdit size={13} />
+              Pages
+            </button>
+            <button
+              onClick={() => store.setAppMode('funnels')}
+              className={`px-2.5 py-1.5 rounded text-xs font-semibold flex items-center gap-1.5 transition-all ${
+                isFunnelMode
+                  ? 'bg-slate-700 text-white'
+                  : 'text-slate-500 hover:text-slate-300'
+              }`}
+            >
+              <GitFork size={13} />
+              Funnels
+            </button>
+          </div>
+
+          {!isFunnelMode && (
+            <>
+              <input
+                type="text"
+                value={store.pageTitle}
+                onChange={(e) => store.setPageTitle(e.target.value)}
+                className="bg-transparent text-slate-200 font-medium text-sm focus:outline-none focus:ring-1 focus:ring-indigo-500 px-2 py-1 rounded hover:bg-slate-900 w-32 transition-colors"
+              />
+              {store.isSaving ? (
+                <span className="text-[10px] text-slate-500 font-medium tracking-wide whitespace-nowrap">SAVING...</span>
+              ) : (
+                <span className="text-[10px] text-emerald-500 font-medium tracking-wide flex items-center gap-1 whitespace-nowrap">
+                  <Check size={10} /> SAVED
+                </span>
+              )}
+            </>
           )}
         </div>
 
         <div className="flex flex-1 justify-center items-center gap-6">
-          <div className="flex items-center gap-1 bg-slate-900 p-1 rounded-lg border border-slate-800">
-            <button
-              onClick={store.undo}
-              disabled={store.history.past.length === 0}
-              className="p-1.5 text-slate-400 hover:text-white disabled:opacity-30 rounded hover:bg-slate-800"
-              title="Undo (Ctrl+Z)"
-            >
-              <Undo2 size={16} />
-            </button>
-            <button
-              onClick={store.redo}
-              disabled={store.history.future.length === 0}
-              className="p-1.5 text-slate-400 hover:text-white disabled:opacity-30 rounded hover:bg-slate-800"
-              title="Redo (Ctrl+Shift+Z)"
-            >
-              <Redo2 size={16} />
-            </button>
-          </div>
+          {!isFunnelMode && (
+            <>
+              <div className="flex items-center gap-1 bg-slate-900 p-1 rounded-lg border border-slate-800">
+                <button
+                  onClick={store.undo}
+                  disabled={store.history.past.length === 0}
+                  className="p-1.5 text-slate-400 hover:text-white disabled:opacity-30 rounded hover:bg-slate-800"
+                  title="Undo (Ctrl+Z)"
+                >
+                  <Undo2 size={16} />
+                </button>
+                <button
+                  onClick={store.redo}
+                  disabled={store.history.future.length === 0}
+                  className="p-1.5 text-slate-400 hover:text-white disabled:opacity-30 rounded hover:bg-slate-800"
+                  title="Redo (Ctrl+Shift+Z)"
+                >
+                  <Redo2 size={16} />
+                </button>
+              </div>
 
-          <div className="flex items-center bg-slate-900 p-1 rounded-lg border border-slate-800">
-            <button
-              onClick={() => store.setPreviewMode('desktop')}
-              className={`p-1.5 rounded ${store.previewMode === 'desktop' ? 'bg-slate-700 text-white' : 'text-slate-500 hover:text-slate-300'}`}
-              title="Desktop view"
-            >
-              <Monitor size={16} />
-            </button>
-            <button
-              onClick={() => store.setPreviewMode('tablet')}
-              className={`p-1.5 rounded ${store.previewMode === 'tablet' ? 'bg-slate-700 text-white' : 'text-slate-500 hover:text-slate-300'}`}
-              title="Tablet view"
-            >
-              <Tablet size={16} />
-            </button>
-            <button
-              onClick={() => store.setPreviewMode('mobile')}
-              className={`p-1.5 rounded ${store.previewMode === 'mobile' ? 'bg-slate-700 text-white' : 'text-slate-500 hover:text-slate-300'}`}
-              title="Mobile view"
-            >
-              <Smartphone size={16} />
-            </button>
-          </div>
+              <div className="flex items-center bg-slate-900 p-1 rounded-lg border border-slate-800">
+                <button
+                  onClick={() => store.setPreviewMode('desktop')}
+                  className={`p-1.5 rounded ${store.previewMode === 'desktop' ? 'bg-slate-700 text-white' : 'text-slate-500 hover:text-slate-300'}`}
+                  title="Desktop view"
+                >
+                  <Monitor size={16} />
+                </button>
+                <button
+                  onClick={() => store.setPreviewMode('tablet')}
+                  className={`p-1.5 rounded ${store.previewMode === 'tablet' ? 'bg-slate-700 text-white' : 'text-slate-500 hover:text-slate-300'}`}
+                  title="Tablet view"
+                >
+                  <Tablet size={16} />
+                </button>
+                <button
+                  onClick={() => store.setPreviewMode('mobile')}
+                  className={`p-1.5 rounded ${store.previewMode === 'mobile' ? 'bg-slate-700 text-white' : 'text-slate-500 hover:text-slate-300'}`}
+                  title="Mobile view"
+                >
+                  <Smartphone size={16} />
+                </button>
+              </div>
+            </>
+          )}
+
+          {isFunnelMode && (
+            <span className="text-sm text-slate-500 font-medium">Funnel Flow Editor</span>
+          )}
         </div>
 
         <div className="flex justify-end items-center gap-2 w-1/3">
-          <button
-            onClick={() => setShowTemplates(true)}
-            className="px-3 py-1.5 text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800 rounded-lg flex items-center gap-2 transition-colors"
-          >
-            <LayoutTemplate size={16} />
-            Templates
-          </button>
-          <button
-            onClick={handleExport}
-            className="px-3 py-1.5 text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800 rounded-lg flex items-center gap-2 transition-colors"
-          >
-            <Download size={16} />
-            Export HTML
-          </button>
+          {!isFunnelMode && (
+            <>
+              <button
+                onClick={() => setShowTemplates(true)}
+                className="px-3 py-1.5 text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800 rounded-lg flex items-center gap-2 transition-colors"
+              >
+                <LayoutTemplate size={16} />
+                Templates
+              </button>
+              <button
+                onClick={handleExport}
+                className="px-3 py-1.5 text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800 rounded-lg flex items-center gap-2 transition-colors"
+              >
+                <Download size={16} />
+                Export HTML
+              </button>
+            </>
+          )}
           <button
             onClick={() => setShowPublish(true)}
             className="px-4 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold rounded-lg flex items-center gap-2 transition-colors shadow-lg shadow-indigo-900/20"
