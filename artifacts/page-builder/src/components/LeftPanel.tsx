@@ -2,15 +2,14 @@ import React, { useState, useEffect } from 'react';
 import { useBuilderStore } from '../store/useBuilderStore';
 import type { SectionType, Section, Page } from '../types/builder';
 import { SECTION_VARIANTS } from '../lib/sectionDefaults';
-import { SECTION_DEFAULTS } from '../lib/sectionDefaults';
 import { getSavedBlocks, deleteSavedBlock } from '../lib/savedBlocks';
 import type { SavedBlock } from '../lib/savedBlocks';
 import { VariantMiniWireframe } from '../lib/variantWireframes';
+import { makeSectionFromDefaults } from '../lib/sectionFactory';
 import { Layers, LayoutTemplate, FileText, Plus, GripVertical, Trash2, Eye, Edit2, Check, X, Bookmark } from 'lucide-react';
 import { DndContext, closestCenter } from '@dnd-kit/core';
 import { arrayMove, SortableContext, verticalListSortingStrategy, useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { nanoid } from 'nanoid';
 import { toast } from 'sonner';
 
 const BLOCKS: { category: string, items: { type: SectionType, label: string }[] }[] = [
@@ -49,13 +48,7 @@ function BlockCard({ type, label }: { type: SectionType; label: string }) {
   const addWithVariant = (e: React.MouseEvent, variantProps?: Record<string, unknown>) => {
     e.stopPropagation();
     if (variantProps) {
-      const defaults = JSON.parse(JSON.stringify(SECTION_DEFAULTS[type] ?? {})) as Record<string, unknown>;
-      const merged = { ...defaults, ...variantProps };
-      const newSection: Section = {
-        id: nanoid(),
-        type,
-        props: merged as unknown as Section['props'],
-      };
+      const newSection = makeSectionFromDefaults(type, variantProps);
       store.loadStateWithHistory({
         pages: store.pages.map(p =>
           p.id === store.activePageId
@@ -218,13 +211,7 @@ function SavedBlocksSection() {
   }, []);
 
   const addSavedBlock = (block: SavedBlock) => {
-    const defaults = JSON.parse(JSON.stringify(SECTION_DEFAULTS[block.section.type] ?? {})) as Record<string, unknown>;
-    const merged = { ...defaults, ...block.section.props };
-    const newSection: Section = {
-      id: nanoid(),
-      type: block.section.type,
-      props: merged as unknown as Section['props'],
-    };
+    const newSection = makeSectionFromDefaults(block.section.type, block.section.props);
     store.loadStateWithHistory({
       pages: store.pages.map(p =>
         p.id === store.activePageId

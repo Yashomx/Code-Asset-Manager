@@ -2,12 +2,11 @@ import React, { useState, useEffect } from 'react';
 import { useBuilderStore } from '../store/useBuilderStore';
 import { PAGE_TEMPLATES, TEMPLATE_CATEGORIES } from '../lib/pageTemplates';
 import type { PageTemplate } from '../lib/pageTemplates';
-import { SECTION_DEFAULTS } from '../lib/sectionDefaults';
 import { getSavedBlocks, deleteSavedBlock } from '../lib/savedBlocks';
 import type { SavedBlock } from '../lib/savedBlocks';
+import { makeSectionFromDefaults } from '../lib/sectionFactory';
 import { X, Search, LayoutTemplate, RefreshCw, Plus, Bookmark, Trash2, ArrowLeft, Eye } from 'lucide-react';
 import { toast } from 'sonner';
-import { nanoid } from 'nanoid';
 import type { Section, SectionType } from '../types/builder';
 
 export function SectionWireframe({ type, compact = false }: { type: SectionType; compact?: boolean }) {
@@ -297,11 +296,9 @@ export function TemplatesModal({ onClose }: { onClose: () => void }) {
   );
 
   const buildSections = (template: PageTemplate): Section[] =>
-    template.sections.map(s => {
-      const defaults = JSON.parse(JSON.stringify(SECTION_DEFAULTS[s.type] ?? {})) as Record<string, unknown>;
-      const merged = s.props ? { ...defaults, ...s.props } : defaults;
-      return { id: nanoid(), type: s.type, props: merged as unknown as Section['props'] };
-    });
+    template.sections.map(s =>
+      makeSectionFromDefaults(s.type, s.props ?? {})
+    );
 
   const applyTemplate = (template: PageTemplate, mode: 'replace' | 'add') => {
     const sections = buildSections(template);
@@ -328,9 +325,7 @@ export function TemplatesModal({ onClose }: { onClose: () => void }) {
   };
 
   const doApplySavedBlock = (block: SavedBlock, mode: 'replace' | 'add') => {
-    const defaults = JSON.parse(JSON.stringify(SECTION_DEFAULTS[block.section.type] ?? {})) as Record<string, unknown>;
-    const merged = { ...defaults, ...block.section.props };
-    const newSection: Section = { id: nanoid(), type: block.section.type, props: merged as unknown as Section['props'] };
+    const newSection = makeSectionFromDefaults(block.section.type, block.section.props);
     store.loadStateWithHistory({
       pages: store.pages.map(p =>
         p.id === store.activePageId
