@@ -121,39 +121,96 @@ export const FeaturesSection = ({ props }: { props: FeaturesProps }) => {
 export const PricingSection = ({ props }: { props: PricingProps }) => {
   const plans: PricingPlan[] = Array.isArray(props.plans) ? props.plans : [];
   const bg = props.bgColor || '#ffffff';
+  const layout = props.layout || 'cards';
+  const isCompact = layout === 'compact';
+  const isCentered = layout === 'centered';
+
+  const FeatureList = ({ features }: { features: string[] }) => (
+    <ul className="space-y-3">
+      {(features || []).map((f, j) => (
+        <li key={j} className="flex items-center text-slate-600">
+          <svg className="w-5 h-5 text-indigo-500 mr-3 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" /></svg>
+          {f}
+        </li>
+      ))}
+    </ul>
+  );
 
   return (
     <div className={`${sectionWrapperClass} py-24 px-6 sm:px-12`} style={{ backgroundColor: bg }}>
       <div className="max-w-6xl mx-auto w-full">
         <h2 className="text-3xl md:text-5xl font-bold text-center text-slate-900 mb-16">{props.headline}</h2>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-5xl mx-auto items-end">
-          {plans.map((plan, i) => (
-            <div key={i} className={`relative bg-slate-50 p-8 border ${plan.popular ? 'border-indigo-500 shadow-xl md:-translate-y-4' : 'border-slate-200 shadow-sm'}`} style={{ borderRadius: 'var(--builder-radius)' }}>
-              {plan.popular && (
-                <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-indigo-500 text-white px-4 py-1 rounded-full text-sm font-bold tracking-wide">
-                  MOST POPULAR
+        {isCompact ? (
+          <div className="max-w-2xl mx-auto flex flex-col gap-4">
+            {plans.map((plan, i) => (
+              <div key={i} className={`flex items-center justify-between p-6 border ${plan.popular ? 'border-indigo-400 bg-indigo-50 shadow-md' : 'border-slate-200 bg-white shadow-sm'}`} style={{ borderRadius: 'var(--builder-radius)' }}>
+                <div>
+                  <div className="flex items-center gap-3">
+                    <h3 className="text-xl font-bold text-slate-900">{plan.name}</h3>
+                    {plan.popular && <span className="bg-indigo-500 text-white text-xs font-bold px-2 py-0.5 rounded-full">POPULAR</span>}
+                  </div>
+                  <div className="text-sm text-slate-500 mt-1">{(plan.features || []).slice(0, 2).join(' · ')}</div>
                 </div>
-              )}
-              <h3 className="text-2xl font-bold text-slate-900">{plan.name}</h3>
-              <div className="my-6 flex items-baseline">
-                <span className="text-5xl font-extrabold text-slate-900">{plan.price}</span>
-                <span className="text-slate-500 ml-2">{plan.period}</span>
+                <div className="text-right shrink-0 ml-6">
+                  <div className="text-3xl font-extrabold text-slate-900">{plan.price}<span className="text-sm font-normal text-slate-500">{plan.period}</span></div>
+                  <button className={`mt-2 px-6 py-2 text-sm font-bold transition-all ${plan.popular ? 'bg-indigo-600 text-white hover:bg-indigo-700' : 'bg-slate-200 text-slate-900 hover:bg-slate-300'}`} style={{ borderRadius: 'var(--builder-radius)' }}>
+                    {plan.ctaText}
+                  </button>
+                </div>
               </div>
-              <button className={`w-full py-3 font-bold mb-8 transition-all ${plan.popular ? 'bg-indigo-600 text-white hover:bg-indigo-700' : 'bg-slate-200 text-slate-900 hover:bg-slate-300'}`} style={{ borderRadius: 'var(--builder-radius)' }}>
-                {plan.ctaText}
-              </button>
-              <ul className="space-y-4">
-                {(plan.features || []).map((f, j) => (
-                  <li key={j} className="flex items-center text-slate-600">
-                    <svg className="w-5 h-5 text-indigo-500 mr-3 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" /></svg>
-                    {f}
-                  </li>
+            ))}
+          </div>
+        ) : isCentered ? (
+          <div className="flex flex-col items-center gap-8">
+            {plans.filter(p => p.popular).slice(0, 1).concat(plans.filter(p => !p.popular)).slice(0, 1).map((plan, i) => (
+              <div key={i} className="w-full max-w-md bg-white border-2 border-indigo-500 shadow-2xl p-10 text-center" style={{ borderRadius: 'var(--builder-radius)' }}>
+                <div className="inline-block bg-indigo-500 text-white px-4 py-1 rounded-full text-sm font-bold tracking-wide mb-6">{plan.name}</div>
+                <div className="flex items-baseline justify-center mb-8">
+                  <span className="text-6xl font-extrabold text-slate-900">{plan.price}</span>
+                  <span className="text-slate-500 ml-2 text-lg">{plan.period}</span>
+                </div>
+                <FeatureList features={plan.features} />
+                <button className="mt-8 w-full py-4 bg-indigo-600 text-white font-bold text-lg hover:bg-indigo-700 transition-all" style={{ borderRadius: 'var(--builder-radius)' }}>
+                  {plan.ctaText}
+                </button>
+                <p className="text-xs text-slate-500 mt-3">No credit card required</p>
+              </div>
+            ))}
+            {plans.length > 1 && (
+              <div className="flex flex-wrap gap-4 justify-center">
+                {plans.filter(p => !p.popular).map((plan, i) => (
+                  <div key={i} className="bg-slate-50 border border-slate-200 px-6 py-4 rounded-lg text-center min-w-40">
+                    <div className="font-semibold text-slate-700">{plan.name}</div>
+                    <div className="text-2xl font-bold text-slate-900">{plan.price}<span className="text-sm font-normal text-slate-500">{plan.period}</span></div>
+                    <button className="mt-2 text-sm text-indigo-600 hover:underline">{plan.ctaText}</button>
+                  </div>
                 ))}
-              </ul>
-            </div>
-          ))}
-        </div>
+              </div>
+            )}
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-5xl mx-auto items-end">
+            {plans.map((plan, i) => (
+              <div key={i} className={`relative bg-slate-50 p-8 border ${plan.popular ? 'border-indigo-500 shadow-xl md:-translate-y-4' : 'border-slate-200 shadow-sm'}`} style={{ borderRadius: 'var(--builder-radius)' }}>
+                {plan.popular && (
+                  <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-indigo-500 text-white px-4 py-1 rounded-full text-sm font-bold tracking-wide">
+                    MOST POPULAR
+                  </div>
+                )}
+                <h3 className="text-2xl font-bold text-slate-900">{plan.name}</h3>
+                <div className="my-6 flex items-baseline">
+                  <span className="text-5xl font-extrabold text-slate-900">{plan.price}</span>
+                  <span className="text-slate-500 ml-2">{plan.period}</span>
+                </div>
+                <button className={`w-full py-3 font-bold mb-8 transition-all ${plan.popular ? 'bg-indigo-600 text-white hover:bg-indigo-700' : 'bg-slate-200 text-slate-900 hover:bg-slate-300'}`} style={{ borderRadius: 'var(--builder-radius)' }}>
+                  {plan.ctaText}
+                </button>
+                <FeatureList features={plan.features} />
+              </div>
+            ))}
+          </div>
+        )}
       </div>
     </div>
   );

@@ -245,7 +245,8 @@ export const SECTION_SCHEMAS: Record<SectionType, SectionSchemaField[]> = {
   features: [
     { key: 'headline', label: 'Headline', type: 'text' },
     { key: 'subheadline', label: 'Subheadline', type: 'textarea' },
-    { key: 'layout', label: 'Layout', type: 'select', options: [{label: 'Grid', value: 'grid'}, {label: 'List', value: 'list'}] },
+    { key: 'layout', label: 'Layout', type: 'select', options: [{label: 'Grid', value: 'grid'}, {label: 'List', value: 'list'}, {label: 'Alternating', value: 'alternating'}] },
+    { key: 'bgColor', label: 'Background Color', type: 'color' },
     { key: 'items', label: 'Features', type: 'array', arraySchema: [
       { key: 'title', label: 'Title', type: 'text' },
       { key: 'description', label: 'Description', type: 'text' }
@@ -253,6 +254,8 @@ export const SECTION_SCHEMAS: Record<SectionType, SectionSchemaField[]> = {
   ],
   pricing: [
     { key: 'headline', label: 'Headline', type: 'text' },
+    { key: 'layout', label: 'Layout', type: 'select', options: [{label: 'Cards', value: 'cards'}, {label: 'Compact', value: 'compact'}, {label: 'Centered', value: 'centered'}] },
+    { key: 'bgColor', label: 'Background Color', type: 'color' },
     { key: 'plans', label: 'Plans', type: 'array', arraySchema: [
       { key: 'name', label: 'Plan Name', type: 'text' },
       { key: 'price', label: 'Price', type: 'text' },
@@ -262,7 +265,8 @@ export const SECTION_SCHEMAS: Record<SectionType, SectionSchemaField[]> = {
   ],
   testimonials: [
     { key: 'headline', label: 'Headline', type: 'text' },
-    { key: 'layout', label: 'Layout', type: 'select', options: [{label: 'Grid', value: 'grid'}, {label: 'Masonry', value: 'masonry'}] },
+    { key: 'layout', label: 'Layout', type: 'select', options: [{label: 'Grid', value: 'grid'}, {label: 'Masonry', value: 'masonry'}, {label: 'Wall', value: 'wall'}] },
+    { key: 'bgColor', label: 'Background Color', type: 'color' },
     { key: 'items', label: 'Testimonials', type: 'array', arraySchema: [
       { key: 'name', label: 'Name', type: 'text' },
       { key: 'role', label: 'Role/Company', type: 'text' },
@@ -271,6 +275,8 @@ export const SECTION_SCHEMAS: Record<SectionType, SectionSchemaField[]> = {
   ],
   faq: [
     { key: 'headline', label: 'Headline', type: 'text' },
+    { key: 'layout', label: 'Layout', type: 'select', options: [{label: 'Accordion', value: 'accordion'}, {label: 'Two Column', value: 'two-col'}, {label: 'Simple List', value: 'simple'}] },
+    { key: 'bgColor', label: 'Background Color', type: 'color' },
     { key: 'items', label: 'Questions', type: 'array', arraySchema: [
       { key: 'question', label: 'Question', type: 'text' },
       { key: 'answer', label: 'Answer', type: 'textarea' }
@@ -294,9 +300,11 @@ export const SECTION_SCHEMAS: Record<SectionType, SectionSchemaField[]> = {
     { key: 'subheadline', label: 'Subheadline', type: 'textarea' },
     { key: 'videoUrl', label: 'Video Embed URL', type: 'text' },
     { key: 'ctaText', label: 'Button Text', type: 'text' },
+    { key: 'bgColor', label: 'Background Color', type: 'color' },
   ],
   testimonial_carousel: [
     { key: 'headline', label: 'Headline', type: 'text' },
+    { key: 'bgColor', label: 'Background Color', type: 'color' },
     { key: 'items', label: 'Testimonials', type: 'array', arraySchema: [
       { key: 'name', label: 'Name', type: 'text' },
       { key: 'text', label: 'Review', type: 'textarea' }
@@ -305,6 +313,7 @@ export const SECTION_SCHEMAS: Record<SectionType, SectionSchemaField[]> = {
   image_gallery: [
     { key: 'headline', label: 'Headline', type: 'text' },
     { key: 'columns', label: 'Columns', type: 'select', options: [{label: '2', value: '2'}, {label: '3', value: '3'}, {label: '4', value: '4'}] },
+    { key: 'bgColor', label: 'Background Color', type: 'color' },
     { key: 'images', label: 'Images', type: 'array', arraySchema: [
       { key: 'url', label: 'Image URL', type: 'image' },
       { key: 'alt', label: 'Alt Text', type: 'text' }
@@ -316,6 +325,7 @@ export const SECTION_SCHEMAS: Record<SectionType, SectionSchemaField[]> = {
     { key: 'originalPrice', label: 'Original Price', type: 'text' },
     { key: 'description', label: 'Description', type: 'textarea' },
     { key: 'checkboxLabel', label: 'Checkbox Label', type: 'text' },
+    { key: 'bgColor', label: 'Background Color', type: 'color' },
   ],
   upsell: [
     { key: 'headline', label: 'Headline', type: 'text' },
@@ -323,11 +333,13 @@ export const SECTION_SCHEMAS: Record<SectionType, SectionSchemaField[]> = {
     { key: 'price', label: 'Price', type: 'text' },
     { key: 'ctaText', label: 'Accept Text', type: 'text' },
     { key: 'declineText', label: 'Decline Text', type: 'text' },
+    { key: 'bgColor', label: 'Background Color', type: 'color' },
   ],
   thank_you: [
     { key: 'headline', label: 'Headline', type: 'text' },
     { key: 'subheadline', label: 'Subheadline', type: 'textarea' },
     { key: 'socialShare', label: 'Show Social Share?', type: 'boolean' },
+    { key: 'bgColor', label: 'Background Color', type: 'color' },
     { key: 'nextSteps', label: 'Next Steps', type: 'array', arraySchema: [
       { key: 'step', label: 'Step #', type: 'text' },
       { key: 'title', label: 'Title', type: 'text' },
@@ -341,10 +353,12 @@ export const SECTION_SCHEMAS: Record<SectionType, SectionSchemaField[]> = {
     { key: 'time', label: 'Time', type: 'text' },
     { key: 'hostName', label: 'Host Name', type: 'text' },
     { key: 'hostBio', label: 'Host Bio', type: 'text' },
+    { key: 'bgColor', label: 'Background Color', type: 'color' },
   ],
   checkout: [
     { key: 'headline', label: 'Headline', type: 'text' },
     { key: 'productName', label: 'Product Name', type: 'text' },
     { key: 'price', label: 'Price', type: 'text' },
+    { key: 'bgColor', label: 'Background Color', type: 'color' },
   ],
 };
